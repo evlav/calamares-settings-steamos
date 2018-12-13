@@ -1,0 +1,5 @@
+calamares-steamos etc
+*.desktop usr/share/applications
+install-steamos usr/bin
+setup-steamos usr/bin
+artwork/install-steamos.png usr/share/pixmaps

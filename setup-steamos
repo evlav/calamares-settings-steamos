@@ -1,0 +1,8 @@
+#!/bin/sh
+###
+# Wrapper for running calamares (post-install configuration) on SteamOS
+###
+
+xhost +si:localuser:root
+pkexec calamares -c /etc/calamares-steamos/setup
+xhost -si:localuser:root
