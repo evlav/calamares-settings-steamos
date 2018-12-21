@@ -1,14 +1,14 @@
-Source: calamares-settings-steamos
+Source: calamares-settings-steamos-setup
 Section: utils
 Priority: optional
 Maintainer: Collabora Ltd
 Build-Depends: debhelper (>= 11), libglib2.0-bin
 Standards-Version: 4.2.1
-Homepage: https://gitlab.collabora.com/steam/calamares-settings-steamos
-Vcs-Git: https://gitlab.collabora.com/steam/calamares-settings-steamos.git
-Vcs-Browser: https://gitlab.collabora.com/steam/calamares-settings-steamos
+Homepage: https://gitlab.collabora.com/steam/calamares-settings-steamos-setup
+Vcs-Git: https://gitlab.collabora.com/steam/calamares-settings-steamos-setup.git
+Vcs-Browser: https://gitlab.collabora.com/steam/calamares-settings-steamos-setup
 
-Package: calamares-settings-steamos
+Package: calamares-settings-steamos-setup
 Architecture: all
 Depends: calamares,
          qml-module-qtquick-window2,
@@ -19,5 +19,4 @@ Description: SteamOS theme and settings for the Calamares Installer
  Calamares is a generic installer framework for Linux distributions.
  By default, it contains a set of boilerplate wording and images. This
  package provides the latest SteamOS artwork as well as scripts and
- modules that support post-installation configuration and installation
- to disk.
+ modules that support post-installation configuration.

@@ -1,2 +1,2 @@
 version=4
-https://gitlab.collabora.com/steam/calamares-settings-steamos/tags .*/calamares-settings-steamos-(.*)\.tar\.gz
+https://gitlab.collabora.com/steam/calamares-settings-steamos-setup/tags .*/calamares-settings-steamos-setup-(.*)\.tar\.gz
