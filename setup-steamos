@@ -3,6 +3,7 @@
 # Wrapper for running calamares (post-install configuration) on SteamOS
 ###
 
-xhost +si:localuser:root
-pkexec calamares -c /etc/calamares-steamos/setup
-xhost -si:localuser:root
+kwin &
+calamares -c /etc/calamares-steamos
+killall kwin
+systemctl restart sddm
