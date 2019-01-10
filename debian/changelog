@@ -1,5 +1,5 @@
-calamares-settings-steamos-setup (10.0.13-0+steamos1) clockwerk; urgency=medium
+calamares-settings-steamos-setup (1.0.0-0+steamosc1) clockwerk; urgency=medium
 
   * Initial release
 
- -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 13 Dec 2018 12:16:00 +0100
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 10 Jan 2019 12:16:00 +0100
