@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install SteamOS
+GenericName=Calamares Installer
+Exec=pkexec calamares
+Comment=Calamares — Installer for SteamOS Clockwerk
+Keywords=calamares;system;install;debian;installer
+Icon=install-steamos
+Terminal=false
+Categories=Qt;System;
