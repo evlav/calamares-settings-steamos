@@ -1,3 +1,11 @@
+calamares-settings-steamos-setup (1.0.1-0+steamosc1) clockwerk; urgency=medium
+
+  * Move icon & diversion of calamares.desktop to full install package
+  * Disable windows decorations for initial setup
+  * Disable cancel button
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 10 Jan 2019 12:16:00 +0100
+
 calamares-settings-steamos-setup (1.0.0-0+steamosc1) clockwerk; urgency=medium
 
   * Initial release
