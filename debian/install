@@ -2,3 +2,4 @@ calamares-steamos etc
 calamares-setup.conf etc/sddm.conf.d
 setup-steamos usr/bin
 setup-steamos.desktop usr/share/xsessions
+kwinrulesrc root/.config

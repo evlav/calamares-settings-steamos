@@ -1,0 +1,10 @@
+[1]
+Description=Calamares
+noborder=true
+noborderrule=3
+wmclass=calamares
+wmclasscomplete=false
+wmclassmatch=1
+
+[General]
+count=1
