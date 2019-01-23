@@ -1,5 +1,4 @@
 calamares-steamos etc
 calamares-setup.conf etc/sddm.conf.d
 setup-steamos usr/bin
-artwork/install-steamos.png usr/share/pixmaps
 setup-steamos.desktop usr/share/xsessions
