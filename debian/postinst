@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        ln -s /root/.xsessions/setup-steamos.desktop /usr/share/xsessions/setup-steamos.desktop
+    ;;
+esac
+
+#DEBHELPER#
