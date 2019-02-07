@@ -1,3 +1,4 @@
 artwork/install-steamos.png usr/share/pixmaps
 calamares etc
+install-steamos usr/bin
 install-steamos.desktop usr/share/applications
