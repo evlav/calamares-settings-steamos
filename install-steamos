@@ -3,4 +3,6 @@
 # Wrapper for running calamares (install-to-disk configuration) on SteamOS
 ###
 
-calamares -c /etc/calamares/steamos-devel
+xhost +local
+pkexec calamares -c /etc/calamares/steamos-devel
+xhost -local
