@@ -3,6 +3,19 @@
 # Wrapper for running calamares (post-install configuration) on SteamOS
 ###
 
+# Fix GPT so we can later resize the /home partition using calamares
+HOME_DEV=`cat /proc/mounts | grep "/home" | awk '{ print $1; }'`
+HOME_PART=`basename $HOME_DEV`
+for file in /sys/block/*; do
+    if [ -d "$file/$HOME_PART" ]; then
+        DISK_DEV=`basename $file`
+        # Reply 'Fix' when parted expects "Fix/Ignore" for repairing the GPT table
+        echo "Fix" | parted ---pretend-input-tty "/dev/$DISK_DEV" print > /dev/null 2>&1
+        break
+    fi
+done
+
+# Start calamares
 kwin &
 calamares -c /etc/calamares-steamos &&
 rm -rf /etc/sddm.conf.d/calamares-setup.conf /root/.config /root/.xsessions

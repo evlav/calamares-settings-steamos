@@ -10,7 +10,7 @@ Vcs-Browser: https://gitlab.collabora.com/steam/calamares-settings-steamos-setup
 
 Package: calamares-settings-steamos-setup
 Architecture: all
-Depends: calamares,
+Depends: calamares (>= 3.2.4),
          qml-module-qtquick-window2,
          qml-module-qtquick2,
          ${misc:Depends}
