@@ -9,7 +9,7 @@ strings:
     shortVersion:        3
     versionedName:       SteamOS Clockwerk
     shortVersionedName:  SteamOS Clockwerk
-    bootloaderEntryName: SteamOS Clockwerk
+    bootloaderEntryName: SteamOS GNU/Linux 3 (clockwerk)
     productUrl:          https://store.steampowered.com/steamos/
     supportUrl:          https://steamcommunity.com/groups/steamuniverse/discussions/1/648814395741989999/
 
