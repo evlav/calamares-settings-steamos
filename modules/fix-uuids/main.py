@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+#
+# === This file is part of Calamares - <https://github.com/calamares> ===
+#
+#   Copyright 2019, Collabora Ltd <arnaud.ferraris@collabora.com>
+#
+#   Calamares is free software: you can redistribute it and/or modify
+#   it under the terms of the GNU General Public License as published by
+#   the Free Software Foundation, either version 3 of the License, or
+#   (at your option) any later version.
+#
+#   Calamares is distributed in the hope that it will be useful,
+#   but WITHOUT ANY WARRANTY; without even the implied warranty of
+#   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+#   GNU General Public License for more details.
+#
+#   You should have received a copy of the GNU General Public License
+#   along with Calamares. If not, see <http://www.gnu.org/licenses/>.
+
+import libcalamares
+import os
+import subprocess
+import re
+
+import gettext
+_ = gettext.translation("calamares-python",
+                        localedir=libcalamares.utils.gettext_path(),
+                        languages=libcalamares.utils.gettext_languages(),
+                        fallback=True).gettext
+
+PART_TYPES = {
+    "efi":    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+    "verity": "2c7357ed-ebd2-46d9-aec1-23d437ec2bf5",
+    "rootfs": "4f68bce3-e8cd-4db1-96e7-fbcaf984b709",
+    "var":    "0fc63daf-8483-4772-8e79-3d69d8477de4",
+    "home":   "933ac7e1-2eb4-4f13-b844-0e14e2aef915"
+}
+
+def pretty_name():
+    return _("Setting partitions attributes.")
+
+def get_partition_type(label):
+    for type in PART_TYPES:
+        if type in label:
+            return PART_TYPES[type]
+
+    return None
+
+def get_device_and_partition(device):
+    basedevice = ""
+    partnum = ""
+    partition = os.path.basename(device)
+    tmp = partition
+    while len(tmp) > 0:
+        identify_number = True
+        if identify_number and tmp[-1:].isnumeric():
+            partnum = tmp[-1:] + partnum
+        elif identify_number:
+            identify_number = False
+        tmp = tmp[:-1]
+        if os.path.exists("/dev/" + tmp):
+            basedevice = "/dev/" + tmp
+            break
+
+    return basedevice, partnum
+
+def set_partition_attributes(partition, uuid, label, type):
+    device, partnum = get_device_and_partition(partition)
+    subprocess.run(["sfdisk", "--part-uuid", device, partnum, uuid])
+    subprocess.run(["sfdisk", "--part-label", device, partnum, label])
+    if type is not None:
+        subprocess.run(["sfdisk", "--part-type", device, partnum, type])
+
+def run():
+    partitions = libcalamares.globalstorage.value("partitions")
+
+    for part in partitions:
+        if "source" in part:
+            ret = subprocess.run(["blkid", "-s", "PARTUUID", "-s", "PARTLABEL", part["source"]],
+                    capture_output=True, text=True)
+            if ret.returncode == 0:
+                # Parse source partition UUID & label
+                match = re.search('PARTUUID="([a-fA-F0-9-]*)"', ret.stdout)
+                uuid = match.group(1)
+                match = re.search('PARTLABEL="([^"]*)"', ret.stdout)
+                label = match.group(1)
+                # Get partition type based on partition label
+                type = get_partition_type(label)
+                # Set destination partition attributes
+                set_partition_attributes(part["device"], uuid, label, type)
+
+    return None
