@@ -17,6 +17,7 @@ done
 
 # Start calamares
 kwin &
-calamares -c /etc/calamares-steamos
+calamares -c /etc/calamares-steamos &&
+rm -rf /etc/sddm.conf.d/calamares-setup.conf /root/.config /root/.xsessions
 killall kwin
 systemctl restart sddm
