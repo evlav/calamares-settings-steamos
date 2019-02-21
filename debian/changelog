@@ -1,3 +1,10 @@
+calamares-settings-steamos-setup (1.0.2-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix for RAUC image
+  * Add /home partition resizing
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 21 Feb 2019 14:06:57 +0100
+
 calamares-settings-steamos-setup (1.0.1-0+steamosc1) clockwerk; urgency=medium
 
   * Move icon & diversion of calamares.desktop to full install package
