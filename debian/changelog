@@ -1,3 +1,9 @@
+calamares-settings-steamos-install (1.0.1-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix for RAUC image
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 21 Feb 2019 14:04:51 +0100
+
 calamares-settings-steamos-install (1.0.0-0+steamosc1) clockwerk; urgency=medium
 
   * Initial release
