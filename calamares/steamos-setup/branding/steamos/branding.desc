@@ -1,6 +1,6 @@
 ---
 componentName:   steamos
-welcomeStyleCalamares: true
+welcomeStyleCalamares: false
 
 strings:
     productName:         SteamOS

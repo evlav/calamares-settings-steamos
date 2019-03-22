@@ -1,5 +1,5 @@
-calamares-steamos etc
 calamares-setup.conf etc/sddm.conf.d
+calamares etc
 setup-steamos usr/bin
 setup-steamos.desktop root/.xsessions
 kwinrulesrc root/.config
