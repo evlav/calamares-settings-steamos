@@ -1,3 +1,10 @@
+calamares-settings-steamos-setup (1.0.3-0+steamosc1) clockwerk; urgency=medium
+
+  * Prevent initial setup from running after a package upgrade
+  * Move settings to a subdirectory of /etc/calamares
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Tue, 26 Feb 2019 18:09:54 +0100
+
 calamares-settings-steamos-setup (1.0.2-0+steamosc1) clockwerk; urgency=medium
 
   * Fix for RAUC image
