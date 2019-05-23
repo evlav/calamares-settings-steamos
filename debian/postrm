@@ -4,8 +4,8 @@ set -e
 case "$1" in
     remove)
         rm -f /etc/sddm.conf.d/calamares-setup.conf \
-              /root/.xsessions/setup-steamos.desktop \
-              /root/.config/kwinrulesrc
+              /home/root/.xsessions/setup-steamos.desktop \
+              /home/root/.config/kwinrulesrc
     ;;
 esac
 
