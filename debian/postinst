@@ -9,16 +9,16 @@ case "$1" in
             cp /usr/share/calamares-steamos/calamares-setup.conf /etc/sddm.conf.d
 
             # Install the setup-steamos xsession file & create the symlink if needed
-            mkdir -p /home/root/.xsessions
-            cp /usr/share/calamares-steamos/setup-steamos.desktop /home/root/.xsessions
+            mkdir -p /root/.xsessions
+            cp /usr/share/calamares-steamos/setup-steamos.desktop /root/.xsessions
             if [ ! -h /usr/share/xsessions/setup-steamos.desktop ]; then
-                ln -s /home/root/.xsessions/setup-steamos.desktop \
+                ln -s /root/.xsessions/setup-steamos.desktop \
                       /usr/share/xsessions/setup-steamos.desktop
             fi
 
             # Install kwin configuration for the setup-steamos session
-            mkdir -p /home/root/.config
-            cp /usr/share/calamares-steamos/kwinrulesrc /home/root/.config
+            mkdir -p /root/.config
+            cp /usr/share/calamares-steamos/kwinrulesrc /root/.config
         fi
     ;;
 esac
