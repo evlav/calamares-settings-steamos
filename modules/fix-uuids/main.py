@@ -89,6 +89,8 @@ def run():
         # Set destination partition attributes
         device, partnum = get_device_and_partition(part["device"])
         if label is not None:
+            if len(label) == 0 and "esp" in part["mountPoint"]:
+                label = "esp"
             subprocess.run(["sfdisk", "--part-label", device, partnum, label])
 
             # Get partition type based on partition label
