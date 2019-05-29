@@ -30,7 +30,8 @@ _ = gettext.translation("calamares-python",
                         fallback=True).gettext
 
 PART_TYPES = {
-    "efi":    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+    "esp":    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+    "efi":    "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7",
     "verity": "2c7357ed-ebd2-46d9-aec1-23d437ec2bf5",
     "rootfs": "4f68bce3-e8cd-4db1-96e7-fbcaf984b709",
     "var":    "0fc63daf-8483-4772-8e79-3d69d8477de4",
@@ -43,7 +44,7 @@ def pretty_name():
 def get_partition_type(label):
     for type in PART_TYPES:
         if type in label:
-            return PART_TYPES[type]
+            return type
 
     return None
 
