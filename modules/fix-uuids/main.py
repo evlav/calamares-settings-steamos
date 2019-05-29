@@ -82,6 +82,9 @@ def run():
     partitions = libcalamares.globalstorage.value("partitions")
 
     for part in partitions:
+        if not part["mountPoint"]:
+            continue
+
         if "source" in part:
             ret = subprocess.run(["blkid", "-s", "PARTUUID", "-s", "PARTLABEL", part["source"]],
                     capture_output=True, text=True)
