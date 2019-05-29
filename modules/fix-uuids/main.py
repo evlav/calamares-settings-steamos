@@ -85,6 +85,16 @@ def run():
             if ret.returncode == 0:
                 # Get source partition label
                 label = ret.stdout.rstrip()
+        else:
+            ret = subprocess.run(["blkid", "-o", "value", "-s", "LABEL", part["device"]],
+                                 capture_output=True, text=True)
+            if ret.returncode == 0:
+                label = ret.stdout.rstrip()
+
+                # Labels for FAT partitions are fully uppercase, we need to tranform
+                # the first part (before "-A" or "-B")
+                if "fat" in part["fsName"] and len(label) > 2:
+                    label = label[:-2].lower() + label[-2:]
 
         # Set destination partition attributes
         device, partnum = get_device_and_partition(part["device"])
