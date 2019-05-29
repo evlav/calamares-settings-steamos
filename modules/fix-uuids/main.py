@@ -52,16 +52,22 @@ def get_device_and_partition(device):
     partnum = ""
     partition = os.path.basename(device)
     tmp = partition
+    identify_number = True
     while len(tmp) > 0:
-        identify_number = True
-        if identify_number and tmp[-1:].isnumeric():
-            partnum = tmp[-1:] + partnum
-        elif identify_number:
-            identify_number = False
-        tmp = tmp[:-1]
-        if os.path.exists("/dev/" + tmp):
-            basedevice = "/dev/" + tmp
+        if identify_number:
+            if tmp[-1:].isnumeric():
+                partnum = tmp[-1:] + partnum
+                tmp = tmp[:-1]
+                continue
+            else:
+                identify_number = False
+        libcalamares.utils.debug("Got number {0} for device {1}".format(partnum, partition))
+        libcalamares.utils.debug("Base device is {0}".format(tmp))
+        devicepath = os.path.join("/dev", tmp)
+        if os.path.exists(devicepath):
+            basedevice = devicepath
             break
+        tmp = tmp[:-1]
 
     return basedevice, partnum
 
