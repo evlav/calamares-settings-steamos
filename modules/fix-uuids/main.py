@@ -21,7 +21,6 @@
 import libcalamares
 import os
 import subprocess
-import re
 
 import gettext
 _ = gettext.translation("calamares-python",
@@ -30,7 +29,8 @@ _ = gettext.translation("calamares-python",
                         fallback=True).gettext
 
 PART_TYPES = {
-    "efi":    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+    "esp":    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+    "efi":    "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7",
     "verity": "2c7357ed-ebd2-46d9-aec1-23d437ec2bf5",
     "rootfs": "4f68bce3-e8cd-4db1-96e7-fbcaf984b709",
     "var":    "0fc63daf-8483-4772-8e79-3d69d8477de4",
@@ -43,7 +43,7 @@ def pretty_name():
 def get_partition_type(label):
     for type in PART_TYPES:
         if type in label:
-            return PART_TYPES[type]
+            return type
 
     return None
 
@@ -52,42 +52,64 @@ def get_device_and_partition(device):
     partnum = ""
     partition = os.path.basename(device)
     tmp = partition
+    identify_number = True
     while len(tmp) > 0:
-        identify_number = True
-        if identify_number and tmp[-1:].isnumeric():
-            partnum = tmp[-1:] + partnum
-        elif identify_number:
-            identify_number = False
-        tmp = tmp[:-1]
-        if os.path.exists("/dev/" + tmp):
-            basedevice = "/dev/" + tmp
+        if identify_number:
+            if tmp[-1:].isnumeric():
+                partnum = tmp[-1:] + partnum
+                tmp = tmp[:-1]
+                continue
+            else:
+                identify_number = False
+        libcalamares.utils.debug("Got number {0} for device {1}".format(partnum, partition))
+        libcalamares.utils.debug("Base device is {0}".format(tmp))
+        devicepath = os.path.join("/dev", tmp)
+        if os.path.exists(devicepath):
+            basedevice = devicepath
             break
+        tmp = tmp[:-1]
 
     return basedevice, partnum
 
-def set_partition_attributes(partition, uuid, label, type):
-    device, partnum = get_device_and_partition(partition)
-    subprocess.run(["sfdisk", "--part-uuid", device, partnum, uuid])
-    subprocess.run(["sfdisk", "--part-label", device, partnum, label])
-    if type is not None:
-        subprocess.run(["sfdisk", "--part-type", device, partnum, type])
-
 def run():
+    label = ""
     partitions = libcalamares.globalstorage.value("partitions")
 
     for part in partitions:
+        if not part["mountPoint"]:
+            continue
+
         if "source" in part:
-            ret = subprocess.run(["blkid", "-s", "PARTUUID", "-s", "PARTLABEL", part["source"]],
-                    capture_output=True, text=True)
+            ret = subprocess.run(["blkid", "-o", "value", "-s", "PARTLABEL", part["source"]],
+                                 capture_output=True, text=True)
             if ret.returncode == 0:
-                # Parse source partition UUID & label
-                match = re.search('PARTUUID="([a-fA-F0-9-]*)"', ret.stdout)
-                uuid = match.group(1)
-                match = re.search('PARTLABEL="([^"]*)"', ret.stdout)
-                label = match.group(1)
-                # Get partition type based on partition label
-                type = get_partition_type(label)
-                # Set destination partition attributes
-                set_partition_attributes(part["device"], uuid, label, type)
+                # Get source partition label
+                label = ret.stdout.rstrip()
+        else:
+            ret = subprocess.run(["blkid", "-o", "value", "-s", "LABEL", part["device"]],
+                                 capture_output=True, text=True)
+            if ret.returncode == 0:
+                label = ret.stdout.rstrip()
+
+                # Labels for FAT partitions are fully uppercase, we need to tranform
+                # the first part (before "-A" or "-B")
+                if "fat" in part["fsName"] and len(label) > 2:
+                    label = label[:-2].lower() + label[-2:]
+
+        # Set destination partition attributes
+        device, partnum = get_device_and_partition(part["device"])
+        if label is not None:
+            if len(label) == 0 and "esp" in part["mountPoint"]:
+                label = "esp"
+            subprocess.run(["sfdisk", "--part-label", device, partnum, label])
+
+            # Get partition type based on partition label
+            type = get_partition_type(label)
+            if type is not None:
+                subprocess.run(["sfdisk", "--part-type", device, partnum, PART_TYPES[type]])
+                if "fat" in part["fsName"]:
+                    subprocess.run(["fatlabel", part["device"], type])
+                elif "ext" in part["fsName"]:
+                    subprocess.run(["e2label", part["device"], type])
 
     return None
