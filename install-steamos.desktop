@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=Install SteamOS
-GenericName=Calamares Installer
+GenericName=SteamOS Installer
 Exec=/usr/bin/install-steamos
 TryExec=/usr/bin/install-steamos
 Comment=Calamares — Installer for SteamOS Clockwerk
