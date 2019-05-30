@@ -1,3 +1,12 @@
+calamares-settings-steamos-install (1.0.2-0+steamosc1) clockwerk; urgency=medium
+
+  * Use GRUB as the bootloader
+  * Add `steamos-bootloader` module for dealing with the way we use GRUB and our chainloader
+  * Update settings for the new partition layout
+  * Rework directory structure and files organisation to avoid duplicates
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 30 May 2019 12:32:00 +0200
+
 calamares-settings-steamos-install (1.0.1-0+steamosc1) clockwerk; urgency=medium
 
   * Fix for RAUC image
