@@ -3,23 +3,14 @@
 # Wrapper for running calamares (install-to-disk configuration) on SteamOS
 ###
 
-IMAGE_TYPE="devel"
-
 xhost +local
 
-# Check if we are running on a 'devel' or 'rauc' image
-if grep -q /dev/mapper/root /proc/mounts; then
-    IMAGE_TYPE="rauc"
+# Check if we are running on a 'devel' or 'atomic' image and choose the
+# installer settings accordingly
+if grep -q "roothash" /proc/cmdline; then
+    pkexec calamares -c /etc/calamares/steamos-atomic
+else
+    pkexec calamares -c /etc/calamares/steamos-devel
 fi
-
-# Launch calamares with the appropriate settings
-case $IMAGE_TYPE in
-    devel)
-        pkexec calamares -c /etc/calamares/steamos-devel
-    ;;
-    rauc)
-        pkexec calamares -c /etc/calamares/steamos-rauc
-    ;;
-esac
 
 xhost -local
