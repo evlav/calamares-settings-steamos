@@ -1,3 +1,9 @@
+calamares-settings-steamos-install (1.0.3-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix GRUB install for multi-boot configurations
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 06 Jun 2019 17:11:00 +0200
+
 calamares-settings-steamos-install (1.0.2-0+steamosc1) clockwerk; urgency=medium
 
   * Use GRUB as the bootloader
