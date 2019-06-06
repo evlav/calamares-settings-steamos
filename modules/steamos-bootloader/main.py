@@ -45,15 +45,16 @@ _ = gettext.translation("calamares-python",
 def pretty_name():
     return _("Installing SteamOS bootloader.")
 
-def get_device(device):
+def get_device_and_partition(device):
     basedevice = ""
+    partnum = ""
     partition = os.path.basename(device)
     tmp = partition
-    libcalamares.utils.debug("Checking device " + partition)
     identify_number = True
     while len(tmp) > 0:
         if identify_number:
             if tmp[-1:].isnumeric():
+                partnum = tmp[-1:] + partnum
                 tmp = tmp[:-1]
                 continue
             else:
@@ -61,11 +62,11 @@ def get_device(device):
         devicepath = os.path.join("/dev", tmp)
         if os.path.exists(devicepath):
             basedevice = devicepath
-            libcalamares.utils.debug("Base device is {0}".format(tmp))
+            libcalamares.utils.debug("Base device for {0} is {1} (part #{2})".format(device, basedevice, partnum))
             break
         tmp = tmp[:-1]
 
-    return basedevice
+    return basedevice, partnum
 
 def efi_label():
     branding = libcalamares.globalstorage.value("branding")
@@ -125,14 +126,22 @@ def run():
     check_target_env_call(["steamcl-install", "--force-extra-removable"])
 
     # Create partition definitions
+    efi_disk, efi_partnum = get_device_and_partition(efidev)
     check_target_env_call(["steamos-partitions-make-definitions", "--outdir",
                             os.path.join("/efi", bootloader_name, "partitions"),
-                            get_device(efidev), "A", "B"])
+                            efi_disk, "A", "B"])
 
     # Install the SteamOS bootconf file
     bootconf = open(os.path.join(target_steamos_dir, "bootconf"), "w")
     bootconf.write("comment: bootconf must have one valid line at least\n")
     bootconf.close()
+
+    # Install GRUB binary
+    root_disk, root_partnum = get_device_and_partition(rootdev)
+    ret = subprocess.run(["grub-mkimage", "--format=x86_64-efi",
+                          "--output=" + vfat_lookup(target_grub_dir, "grubx64.efi"),
+                          "--prefix=(,gpt" + root_partnum + ")/boot/grub",
+                          "ext2", "part_gpt"])
 
     # Check whether we are using an atomic and retrieve the value of 'roothash' if present
     cmdline = open("/proc/cmdline", "r")
@@ -154,9 +163,8 @@ def run():
             grubcfg.close()
 
     else:
-        # Install GRUB for devel image and auto-create its config file
+        # Generate updated GRUB config file
         os.makedirs(os.path.join(rootpath, "var", "lib", "grub", "ucf"), exist_ok=True)
-        check_target_env_call(["dpkg-reconfigure", "-f", "noninteractive", "grub-efi-amd64"])
         os.environ["GRUB_DISABLE_OS_PROBER"] = "true"
         check_target_env_call(["update-grub"])
 
