@@ -36,9 +36,13 @@ def run():
 
     for part in partitions:
         if part["mountPoint"] == "/home":
-            subprocess.run(["mkfs." + part["fs"], "-F", "-L", "home", "-O", "fname_encoding", part["device"]])
+            ret = subprocess.run(["mkfs." + part["fs"], "-F", "-L", "home", "-O",
+                                  "casefold", part["device"]])
+            if ret.returncode != 0:
+                subprocess.run(["mkfs." + part["fs"], "-F", "-L", "home", "-O",
+                                "fname_encoding", part["device"]])
             ret = subprocess.run(["blkid", "-s", "UUID", "-o", "value", part["device"]],
-                    capture_output=True, text=True)
+                                 capture_output=True, text=True)
             if ret.returncode == 0:
                 libcalamares.utils.debug("Setting {} UUID to {}".format(part["device"],
                         ret.stdout.rstrip()))
