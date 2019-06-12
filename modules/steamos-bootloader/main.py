@@ -131,10 +131,12 @@ def run():
                             os.path.join("/efi", bootloader_name, "partitions"),
                             efi_disk, "A", "B"])
 
-    # Install the SteamOS bootconf file
-    bootconf = open(os.path.join(target_steamos_dir, "bootconf"), "w")
-    bootconf.write("comment: bootconf must have one valid line at least\n")
-    bootconf.close()
+    # Generate a default SteamOS bootconf file
+    ret = subprocess.run(["steamos-bootconf"], capture_output=True, text=True)
+    if ret.returncode == 0:
+        bootconf = open(vfat_lookup(target_steamos_dir, "bootconf"), "w")
+        bootconf.write(ret.stdout)
+        bootconf.close()
 
     # Install GRUB binary
     root_disk, root_partnum = get_device_and_partition(rootdev)
