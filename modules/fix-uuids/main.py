@@ -75,6 +75,9 @@ def run():
     label = ""
     partitions = libcalamares.globalstorage.value("partitions")
 
+    # Make sure every partition change has been taken into account
+    subprocess.run(["partprobe"])
+
     for part in partitions:
         if not part["mountPoint"]:
             continue
