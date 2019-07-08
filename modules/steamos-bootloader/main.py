@@ -87,8 +87,6 @@ def vfat_lookup(parent, name):
 
 def run():
     efidev = str()
-    veritydev = str()
-    rootdev = str()
     roothash = str()
     partitions = libcalamares.globalstorage.value("partitions")
     rootpath = libcalamares.globalstorage.value("rootMountPoint")
@@ -98,10 +96,6 @@ def run():
     for part in partitions:
         if part["mountPoint"] == "/efi":
             efidev = os.path.realpath(part["device"])
-        if part["mountPoint"] == "/tmp/verity-A":
-            veritydev = os.path.realpath(part["device"])
-        if part["mountPoint"] == "/":
-            rootdev = os.path.realpath(part["device"])
 
     libcalamares.utils.debug("Installing to " + efidev)
 
@@ -138,13 +132,6 @@ def run():
         bootconf.write(ret.stdout)
         bootconf.close()
 
-    # Install GRUB binary
-    root_disk, root_partnum = get_device_and_partition(rootdev)
-    ret = subprocess.run(["grub-mkimage", "--format=x86_64-efi",
-                          "--output=" + vfat_lookup(target_grub_dir, "grubx64.efi"),
-                          "--prefix=(,gpt" + root_partnum + ")/boot/grub",
-                          "ext2", "part_gpt"])
-
     # Check whether we are using an atomic and retrieve the value of 'roothash' if present
     cmdline = open("/proc/cmdline", "r")
     cmdargs = cmdline.read().split(" ")
@@ -154,20 +141,12 @@ def run():
             break
 
     if roothash:
-        # Install grub.cfg snippet for atomic images
-        ret = subprocess.run(["steamos-partitions-make-grubcfg",
-                              "--efi", efidev, "--verity", veritydev,
-                              "--rootfs", rootdev, "--roothash", roothash],
-                             capture_output=True, text=True)
-        if ret.returncode == 0:
-            grubcfg = open(vfat_lookup(target_grub_dir, "grub.cfg"), "w")
-            grubcfg.write(ret.stdout)
-            grubcfg.close()
+        roothash_file = open(vfat_lookup(target_steamos_dir, "roothash"), "w")
+        roothash_file.write(roothash)
+        roothash_file.close()
 
-    else:
-        # Generate updated GRUB config file
-        os.makedirs(os.path.join(rootpath, "var", "lib", "grub", "ucf"), exist_ok=True)
-        os.environ["GRUB_DISABLE_OS_PROBER"] = "true"
-        check_target_env_call(["update-grub"])
+    # Install GRUB bootloader and config
+    check_target_env_call(["steamos-grub-mkimage"])
+    check_target_env_call(["update-grub"])
 
     return None
