@@ -116,6 +116,21 @@ def run():
     target_steamos_dir = os.path.join(target_efi, bootloader_name)
     os.makedirs(target_steamos_dir)
 
+    # Cleanup some directories on /var
+    # 1. /var/log - Copying existing logs to a new install doesn't make much
+    #    sense, better just discard it and restart logs from zero.
+    # 2. /var/boot - Contains dkms-rebuilt initrd with nvidia drivers. For now,
+    #    we prefer to discard it, to ensure that the first boot on the installed
+    #    steamos triggers a fresh dkms build of the nvidia drivers. Also, if we
+    #    wanted to keep /var/boot, TBH we'd need some more pain with grub-install.
+    #    I'm not ready for that yet...
+    var_log_dir = os.path.join(rootpath, "var", "log")
+    if os.path.exists(var_log_dir):
+        shutil.rmtree(var_log_dir)
+    var_boot_dir = os.path.join(rootpath, "var", "boot")
+    if os.path.exists(var_boot_dir):
+        shutil.rmtree(var_boot_dir)
+
     # Install chainloader
     check_target_env_call(["steamcl-install", "--force-extra-removable"])
 
