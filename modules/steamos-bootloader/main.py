@@ -110,7 +110,7 @@ def run():
     target_efi_dir = vfat_lookup(target_efi, "EFI")
     if not os.path.exists(target_efi_dir):
         os.makedirs(target_efi_dir)
-    target_grub_dir = vfat_lookup(target_efi_dir, bootloader_name)
+    target_grub_dir = vfat_lookup(target_efi_dir, bootloader_name.lower())
     if not os.path.exists(target_grub_dir):
         os.makedirs(target_grub_dir)
 
