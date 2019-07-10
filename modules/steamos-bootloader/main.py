@@ -135,10 +135,14 @@ def run():
     check_target_env_call(["steamcl-install", "--force-extra-removable"])
 
     # Create partition definitions
-    efi_disk, efi_partnum = get_device_and_partition(efidev)
-    check_target_env_call(["steamos-partitions-make-definitions", "--outdir",
-                            os.path.join("/efi", bootloader_name, "partitions"),
-                            efi_disk, "A", "B"])
+    devices = []
+    for part in partitions:
+        # steamos partitions are the ones with a mountpoint
+        if not part["mountPoint"]:
+            continue
+        devices.append(os.path.realpath(part["device"]))
+    check_target_env_call(["steamos-partdefs", "--devices", " ".join(devices),
+                           os.path.join("/efi", bootloader_name, "partitions")])
 
     # Generate a default SteamOS bootconf file
     ret = subprocess.run(["steamos-bootconf"], capture_output=True, text=True)
