@@ -1,3 +1,9 @@
+calamares-settings-steamos-install (1.0.5-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix installation on atomic image
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Wed, 10 Jul 2019 17:32:00 +0200
+
 calamares-settings-steamos-install (1.0.4-0+steamosc1) clockwerk; urgency=medium
 
   * Enable casefold feature on /home filesystem when installing
