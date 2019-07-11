@@ -1,0 +1,7 @@
+# Module metadata file for SteamOS post-installation cleanup
+# Syntax is YAML 1.2
+---
+type:       "job"
+name:       "steamos-cleanup"
+interface:  "python"
+script:     "main.py"
