@@ -31,7 +31,6 @@
 
 import libcalamares
 import os
-import shutil
 import subprocess
 
 from libcalamares.utils import check_target_env_call
@@ -44,29 +43,6 @@ _ = gettext.translation("calamares-python",
 
 def pretty_name():
     return _("Installing SteamOS bootloader.")
-
-def get_device_and_partition(device):
-    basedevice = ""
-    partnum = ""
-    partition = os.path.basename(device)
-    tmp = partition
-    identify_number = True
-    while len(tmp) > 0:
-        if identify_number:
-            if tmp[-1:].isnumeric():
-                partnum = tmp[-1:] + partnum
-                tmp = tmp[:-1]
-                continue
-            else:
-                identify_number = False
-        devicepath = os.path.join("/dev", tmp)
-        if os.path.exists(devicepath):
-            basedevice = devicepath
-            libcalamares.utils.debug("Base device for {0} is {1} (part #{2})".format(device, basedevice, partnum))
-            break
-        tmp = tmp[:-1]
-
-    return basedevice, partnum
 
 def efi_label():
     branding = libcalamares.globalstorage.value("branding")
@@ -108,11 +84,7 @@ def run():
     if not os.path.exists(target_grub_dir):
         os.makedirs(target_grub_dir)
 
-    # Remove existing /efi/SteamOS directory if any, and create an empty one
-    # (a script used here requires that /efi/SteamOS/partitions doesn't exist)
-    target_steamos_dir = vfat_lookup(target_efi, bootloader_name)
-    if os.path.exists(target_steamos_dir):
-        shutil.rmtree(target_steamos_dir)
+    # Create the /efi/SteamOS directory
     target_steamos_dir = os.path.join(target_efi, bootloader_name)
     os.makedirs(target_steamos_dir)
 
