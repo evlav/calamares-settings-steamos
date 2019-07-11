@@ -31,7 +31,6 @@
 
 import libcalamares
 import os
-import shutil
 import subprocess
 
 from libcalamares.utils import check_target_env_call
@@ -44,29 +43,6 @@ _ = gettext.translation("calamares-python",
 
 def pretty_name():
     return _("Installing SteamOS bootloader.")
-
-def get_device_and_partition(device):
-    basedevice = ""
-    partnum = ""
-    partition = os.path.basename(device)
-    tmp = partition
-    identify_number = True
-    while len(tmp) > 0:
-        if identify_number:
-            if tmp[-1:].isnumeric():
-                partnum = tmp[-1:] + partnum
-                tmp = tmp[:-1]
-                continue
-            else:
-                identify_number = False
-        devicepath = os.path.join("/dev", tmp)
-        if os.path.exists(devicepath):
-            basedevice = devicepath
-            libcalamares.utils.debug("Base device for {0} is {1} (part #{2})".format(device, basedevice, partnum))
-            break
-        tmp = tmp[:-1]
-
-    return basedevice, partnum
 
 def efi_label():
     branding = libcalamares.globalstorage.value("branding")
@@ -108,28 +84,9 @@ def run():
     if not os.path.exists(target_grub_dir):
         os.makedirs(target_grub_dir)
 
-    # Remove existing /efi/SteamOS directory if any, and create an empty one
-    # (a script used here requires that /efi/SteamOS/partitions doesn't exist)
-    target_steamos_dir = vfat_lookup(target_efi, bootloader_name)
-    if os.path.exists(target_steamos_dir):
-        shutil.rmtree(target_steamos_dir)
+    # Create the /efi/SteamOS directory
     target_steamos_dir = os.path.join(target_efi, bootloader_name)
     os.makedirs(target_steamos_dir)
-
-    # Cleanup some directories on /var
-    # 1. /var/log - Copying existing logs to a new install doesn't make much
-    #    sense, better just discard it and restart logs from zero.
-    # 2. /var/boot - Contains dkms-rebuilt initrd with nvidia drivers. For now,
-    #    we prefer to discard it, to ensure that the first boot on the installed
-    #    steamos triggers a fresh dkms build of the nvidia drivers. Also, if we
-    #    wanted to keep /var/boot, TBH we'd need some more pain with grub-install.
-    #    I'm not ready for that yet...
-    var_log_dir = os.path.join(rootpath, "var", "log")
-    if os.path.exists(var_log_dir):
-        shutil.rmtree(var_log_dir)
-    var_boot_dir = os.path.join(rootpath, "var", "boot")
-    if os.path.exists(var_boot_dir):
-        shutil.rmtree(var_boot_dir)
 
     # Install chainloader
     check_target_env_call(["steamcl-install", "--force-extra-removable"])
