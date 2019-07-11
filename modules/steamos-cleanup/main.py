@@ -20,6 +20,7 @@
 
 import libcalamares
 import os
+import shutil
 
 import gettext
 _ = gettext.translation("calamares-python",
@@ -51,5 +52,20 @@ def run():
     for file in os.listdir(target_ssh_dir):
         if file.startswith("ssh_host") and "key" in file:
             os.remove(target_ssh_dir + file)
+
+    # Cleanup some directories on /var
+    # 1. /var/log - Copying existing logs to a new install doesn't make much
+    #    sense, better just discard it and restart logs from zero.
+    # 2. /var/boot - Contains dkms-rebuilt initrd with nvidia drivers. For now,
+    #    we prefer to discard it, to ensure that the first boot on the installed
+    #    steamos triggers a fresh dkms build of the nvidia drivers. Also, if we
+    #    wanted to keep /var/boot, TBH we'd need some more pain with grub-install.
+    #    I'm not ready for that yet...
+    var_log_dir = os.path.join(root_mount_point, "var", "log")
+    if os.path.exists(var_log_dir):
+        shutil.rmtree(var_log_dir)
+    var_boot_dir = os.path.join(root_mount_point, "var", "boot")
+    if os.path.exists(var_boot_dir):
+        shutil.rmtree(var_boot_dir)
 
     return None
