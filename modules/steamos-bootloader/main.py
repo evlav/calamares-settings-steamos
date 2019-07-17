@@ -44,29 +44,6 @@ _ = gettext.translation("calamares-python",
 def pretty_name():
     return _("Installing SteamOS bootloader.")
 
-def get_device_and_partition(device):
-    basedevice = ""
-    partnum = ""
-    partition = os.path.basename(device)
-    tmp = partition
-    identify_number = True
-    while len(tmp) > 0:
-        if identify_number:
-            if tmp[-1:].isnumeric():
-                partnum = tmp[-1:] + partnum
-                tmp = tmp[:-1]
-                continue
-            else:
-                identify_number = False
-        devicepath = os.path.join("/dev", tmp)
-        if os.path.exists(devicepath):
-            basedevice = devicepath
-            libcalamares.utils.debug("Base device for {0} is {1} (part #{2})".format(device, basedevice, partnum))
-            break
-        tmp = tmp[:-1]
-
-    return basedevice, partnum
-
 def efi_label():
     branding = libcalamares.globalstorage.value("branding")
     efi_bootloader_id = branding["bootloaderEntryName"]
@@ -86,8 +63,6 @@ def vfat_lookup(parent, name):
 
 def run():
     efidev = str()
-    veritydev = str()
-    rootdev = str()
     roothash = str()
     partitions = libcalamares.globalstorage.value("partitions")
     rootpath = libcalamares.globalstorage.value("rootMountPoint")
@@ -97,10 +72,6 @@ def run():
     for part in partitions:
         if part["mountPoint"] == "/efi":
             efidev = os.path.realpath(part["device"])
-        if part["mountPoint"] == "/tmp/verity-A":
-            veritydev = os.path.realpath(part["device"])
-        if part["mountPoint"] == "/":
-            rootdev = os.path.realpath(part["device"])
 
     libcalamares.utils.debug("Installing to " + efidev)
 
@@ -121,10 +92,14 @@ def run():
     check_target_env_call(["steamcl-install", "--force-extra-removable"])
 
     # Create partition definitions
-    efi_disk, efi_partnum = get_device_and_partition(efidev)
-    check_target_env_call(["steamos-partitions-make-definitions", "--outdir",
-                            os.path.join("/efi", bootloader_name, "partitions"),
-                            efi_disk, "A", "B"])
+    devices = []
+    for part in partitions:
+        # steamos partitions are the ones with a mountpoint
+        if not part["mountPoint"]:
+            continue
+        devices.append(os.path.realpath(part["device"]))
+    check_target_env_call(["steamos-partdefs", "--devices", " ".join(devices),
+                           os.path.join("/efi", bootloader_name, "partitions")])
 
     # Generate a default SteamOS bootconf file
     ret = subprocess.run(["steamos-bootconf"], capture_output=True, text=True)
@@ -132,13 +107,6 @@ def run():
         bootconf = open(vfat_lookup(target_steamos_dir, "bootconf"), "w")
         bootconf.write(ret.stdout)
         bootconf.close()
-
-    # Install GRUB binary
-    root_disk, root_partnum = get_device_and_partition(rootdev)
-    ret = subprocess.run(["grub-mkimage", "--format=x86_64-efi",
-                          "--output=" + vfat_lookup(target_grub_dir, "grubx64.efi"),
-                          "--prefix=(,gpt" + root_partnum + ")/boot/grub",
-                          "ext2", "part_gpt"])
 
     # Check whether we are using an atomic and retrieve the value of 'roothash' if present
     cmdline = open("/proc/cmdline", "r")
@@ -149,20 +117,12 @@ def run():
             break
 
     if roothash:
-        # Install grub.cfg snippet for atomic images
-        ret = subprocess.run(["steamos-partitions-make-grubcfg",
-                              "--efi", efidev, "--verity", veritydev,
-                              "--rootfs", rootdev, "--roothash", roothash],
-                             capture_output=True, text=True)
-        if ret.returncode == 0:
-            grubcfg = open(vfat_lookup(target_grub_dir, "grub.cfg"), "w")
-            grubcfg.write(ret.stdout)
-            grubcfg.close()
+        roothash_file = open(vfat_lookup(target_steamos_dir, "roothash"), "w")
+        roothash_file.write(roothash)
+        roothash_file.close()
 
-    else:
-        # Generate updated GRUB config file
-        os.makedirs(os.path.join(rootpath, "var", "lib", "grub", "ucf"), exist_ok=True)
-        os.environ["GRUB_DISABLE_OS_PROBER"] = "true"
-        check_target_env_call(["update-grub"])
+    # Install GRUB bootloader and config
+    check_target_env_call(["steamos-grub-mkimage"])
+    check_target_env_call(["update-grub"])
 
     return None
