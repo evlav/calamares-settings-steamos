@@ -1,3 +1,9 @@
+calamares-settings-steamos-install (1.0.8-0+steamosc1) clockwerk; urgency=medium
+
+  * Make sure partition sizes match with those of the initial image
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Tue, 23 Jul 2019 13:43:38 +0200
+
 calamares-settings-steamos-install (1.0.7-0+steamosc1) clockwerk; urgency=medium
 
   * Restore previous changes to the 'steamos-bootloader' module to use latest scripts
