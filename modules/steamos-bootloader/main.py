@@ -63,7 +63,6 @@ def vfat_lookup(parent, name):
 
 def run():
     efidev = str()
-    roothash = str()
     partitions = libcalamares.globalstorage.value("partitions")
     rootpath = libcalamares.globalstorage.value("rootMountPoint")
     bootloader_name = efi_label()
@@ -113,13 +112,10 @@ def run():
     cmdargs = cmdline.read().split(" ")
     for line in cmdargs:
         if "roothash" in line:
-            roothash = line.split("=")[1]
+            roothash_file = open(vfat_lookup(target_steamos_dir, "roothash"), "w")
+            roothash_file.write(line.split("=")[1])
+            roothash_file.close()
             break
-
-    if roothash:
-        roothash_file = open(vfat_lookup(target_steamos_dir, "roothash"), "w")
-        roothash_file.write(roothash)
-        roothash_file.close()
 
     # Install GRUB bootloader and config
     check_target_env_call(["steamos-grub-mkimage"])
