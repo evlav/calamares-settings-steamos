@@ -1,5 +1,0 @@
-# Only meant to be run by calamares, so its scripts wouldn't have manpages
-calamares-settings-steamos-install: binary-without-manpage
-
-# We don't provide this file on purpose
-calamares-settings-steamos-install: diversion-for-unknown-file
