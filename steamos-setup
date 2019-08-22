@@ -22,6 +22,6 @@ calamares -c /etc/calamares/steamos-setup &&
     touch /var/lib/calamares-steamos/setup_complete &&
     rm -f /etc/sddm.conf.d/calamares-setup.conf \
           /root/.config/kwinrulesrc \
-          /root/.xsessions/setup-steamos.desktop
+          /root/.xsessions/steamos-setup.desktop
 killall kwin
 systemctl restart sddm
