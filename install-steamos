@@ -1,0 +1,16 @@
+#!/bin/sh
+###
+# Wrapper for running calamares (install-to-disk configuration) on SteamOS
+###
+
+xhost +local
+
+# Check if we are running on a 'devel' or 'atomic' image and choose the
+# installer settings accordingly
+if grep -q "roothash" /proc/cmdline; then
+    pkexec calamares -c /etc/calamares/steamos-install/settings-atomic
+else
+    pkexec calamares -c /etc/calamares/steamos-install/settings-devel
+fi
+
+xhost -local

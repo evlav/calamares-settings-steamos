@@ -1,0 +1,7 @@
+# Module metadata file for SteamOS bootloader installation
+# Syntax is YAML 1.2
+---
+type:       "job"
+name:       "steamos-bootloader"
+interface:  "python"
+script:     "main.py"

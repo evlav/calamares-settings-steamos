@@ -1,0 +1,26 @@
+---
+componentName:   steamos
+welcomeStyleCalamares: false
+
+strings:
+    productName:         SteamOS
+    shortProductName:    SteamOS
+    version:             3
+    shortVersion:        3
+    versionedName:       SteamOS 3 (Clockwerk)
+    shortVersionedName:  SteamOS Clockwerk
+    bootloaderEntryName: SteamOS
+    productUrl:          https://store.steampowered.com/steamos/
+    supportUrl:          https://steamcommunity.com/groups/steamuniverse/discussions/1/648814395741989999/
+
+images:
+    productLogo:         "steamos-logo.png"
+    productIcon:         "steamos-logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+
+style:
+   sidebarBackground:    "#2c3133"
+   sidebarText:          "#FFFFFF"
+   sidebarTextSelect:    "#4d7079"

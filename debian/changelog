@@ -1,0 +1,58 @@
+calamares-settings-steamos-install (1.0.8-0+steamosc1) clockwerk; urgency=medium
+
+  * Make sure partition sizes match with those of the initial image
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Tue, 23 Jul 2019 13:43:38 +0200
+
+calamares-settings-steamos-install (1.0.7-0+steamosc1) clockwerk; urgency=medium
+
+  * Restore previous changes to the 'steamos-bootloader' module to use latest scripts
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Wed, 17 Jul 2019 18:14:12 +0200
+
+calamares-settings-steamos-install (1.0.6-0+steamosc1) clockwerk; urgency=medium
+
+  * Revert previous changes to the 'steamos-bootloader' module
+  * Don't unpack the rootfs read-write
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Wed, 17 Jul 2019 15:58:32 +0200
+
+calamares-settings-steamos-install (1.0.5-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix installation on atomic image
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Wed, 10 Jul 2019 17:32:00 +0200
+
+calamares-settings-steamos-install (1.0.4-0+steamosc1) clockwerk; urgency=medium
+
+  * Enable casefold feature on /home filesystem when installing
+  * Improve bootconf file generation
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Wed, 12 Jun 2019 16:50:00 +0200
+
+calamares-settings-steamos-install (1.0.3-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix GRUB install for multi-boot configurations
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 06 Jun 2019 17:11:00 +0200
+
+calamares-settings-steamos-install (1.0.2-0+steamosc1) clockwerk; urgency=medium
+
+  * Use GRUB as the bootloader
+  * Add `steamos-bootloader` module for dealing with the way we use GRUB and our chainloader
+  * Update settings for the new partition layout
+  * Rework directory structure and files organisation to avoid duplicates
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 30 May 2019 12:32:00 +0200
+
+calamares-settings-steamos-install (1.0.1-0+steamosc1) clockwerk; urgency=medium
+
+  * Fix for RAUC image
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Thu, 21 Feb 2019 14:04:51 +0100
+
+calamares-settings-steamos-install (1.0.0-0+steamosc1) clockwerk; urgency=medium
+
+  * Initial release
+
+ -- Arnaud Ferraris <arnaud.ferraris@collabora.com>  Wed, 23 Jan 2019 15:19:00 +0100
