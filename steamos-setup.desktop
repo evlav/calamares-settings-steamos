@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=XSession
+Exec=/usr/bin/steamos-setup
+TryExec=/usr/bin/steamos-setup
+Name=SteamOS Setup
