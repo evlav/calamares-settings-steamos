@@ -34,21 +34,26 @@ def pretty_name():
 def run():
     root_mount_point = libcalamares.globalstorage.value("rootMountPoint")
     target_etc_dir = root_mount_point + "/etc/"
+    target_ssh_dir = target_etc_dir + "ssh/"
 
     # Check whether we are using an atomic image and update the /etc location accordingly
     cmdline = open("/proc/cmdline", "r")
     cmdargs = cmdline.read().split(" ")
+    readonly = False
     for line in cmdargs:
         if "roothash" in line:
-            target_etc_dir = root_mount_point + "/var/local/etc-overlay/upper/"
+            readonly = True
             break
+
+    if readonly:
+        target_etc_dir = root_mount_point + "/var/lib/overlays/etc/"
+        target_ssh_dir = target_etc_dir + "upper/ssh/"
 
     # Clear the machine-id file on the installed system
     machine_id = open(target_etc_dir + "machine-id", "w")
     machine_id.close()
 
     # Remove SSH host keys on the installed system
-    target_ssh_dir = target_etc_dir + "ssh/"
     for file in os.listdir(target_ssh_dir):
         if file.startswith("ssh_host") and "key" in file:
             os.remove(target_ssh_dir + file)
