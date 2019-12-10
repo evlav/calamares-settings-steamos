@@ -19,11 +19,13 @@ done
 
 # Start calamares
 kwin &
-calamares -c /etc/calamares/steamos-setup &&
-    mkdir -p /var/lib/calamares-steamos &&
-    touch /var/lib/calamares-steamos/setup_complete &&
-    rm -f /etc/sddm.conf.d/calamares-setup.conf \
-          /root/.config/kwinrulesrc \
-          /root/.xsessions/steamos-setup.desktop
-killall kwin
+trap 'kill "$!"' 0
+calamares -c /etc/calamares/steamos-setup
+mkdir -p /var/lib/calamares-steamos
+touch /var/lib/calamares-steamos/setup_complete
+rm -f /etc/sddm.conf.d/calamares-setup.conf \
+      /root/.config/kwinrulesrc \
+      /root/.xsessions/steamos-setup.desktop
+trap - 0
+kill "$!"
 systemctl restart sddm
