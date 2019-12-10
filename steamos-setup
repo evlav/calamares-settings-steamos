@@ -5,7 +5,8 @@
 
 set -e
 
-# Fix GPT so we can later resize the /home partition using calamares
+# Fix GPT in case it's broken (ie. image was not installed to
+# the USB medium by a well-beahaved installer).
 HOME_DEV=`cat /proc/mounts | grep "/home" | awk '{ print $1; }'`
 HOME_PART=`basename $HOME_DEV`
 for file in /sys/block/*; do
