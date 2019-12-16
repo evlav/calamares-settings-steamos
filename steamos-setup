@@ -18,7 +18,7 @@ for file in /sys/block/*; do
 done
 
 # Start calamares
-kwin &
+kwin_x11 &
 trap 'kill "$!"' 0
 calamares -c /etc/calamares/steamos-setup
 mkdir -p /var/lib/calamares-steamos
