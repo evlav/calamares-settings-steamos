@@ -3,6 +3,8 @@
 # Wrapper for running calamares (post-install configuration) on SteamOS
 ###
 
+set -e
+
 # Fix GPT so we can later resize the /home partition using calamares
 HOME_DEV=`cat /proc/mounts | grep "/home" | awk '{ print $1; }'`
 HOME_PART=`basename $HOME_DEV`
@@ -16,12 +18,14 @@ for file in /sys/block/*; do
 done
 
 # Start calamares
-kwin &
-calamares -c /etc/calamares/steamos-setup &&
-    mkdir -p /var/lib/calamares-steamos &&
-    touch /var/lib/calamares-steamos/setup_complete &&
-    rm -f /etc/sddm.conf.d/calamares-setup.conf \
-          /root/.config/kwinrulesrc \
-          /root/.xsessions/steamos-setup.desktop
-killall kwin
+kwin_x11 &
+trap 'kill "$!"' 0
+calamares -c /etc/calamares/steamos-setup
+mkdir -p /var/lib/calamares-steamos
+touch /var/lib/calamares-steamos/setup_complete
+rm -f /etc/sddm.conf.d/calamares-setup.conf \
+      /root/.config/kwinrulesrc \
+      /root/.xsessions/steamos-setup.desktop
+trap - 0
+kill "$!"
 systemctl restart sddm
