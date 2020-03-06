@@ -14,7 +14,7 @@
 #   Copyright 2017-2019, Adriaan de Groot <groot@kde.org>
 #   Copyright 2017, Gabriel Craciunescu <crazy@frugalware.org>
 #   Copyright 2017, Ben Green <Bezzy1999@hotmail.com>
-#   Copyright 2019, Collabora Ltd <arnaud.ferraris@collabora.com>
+#   Copyright 2019-2020, Collabora Ltd <arnaud.ferraris@collabora.com>
 #
 #   Calamares is free software: you can redistribute it and/or modify
 #   it under the terms of the GNU General Public License as published by
@@ -88,7 +88,7 @@ def run():
     os.makedirs(target_steamos_dir)
 
     # Install chainloader
-    check_target_env_call(["steamcl-install", "--force-extra-removable"])
+    check_target_env_call(["steamcl-install", "--flags", "restricted", "--force-extra-removable"])
 
     # Create partition definitions
     devices = []
