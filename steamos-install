@@ -3,6 +3,8 @@
 # Wrapper for running calamares (install-to-disk configuration) on SteamOS
 ###
 
+set -e
+
 xhost +local
 
 # Check if we are running on a 'devel' or 'atomic' image and choose the
