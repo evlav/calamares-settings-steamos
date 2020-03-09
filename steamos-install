@@ -5,7 +5,7 @@
 
 set -e
 
-xhost +local
+xhost +local:
 
 # Check if we are running on a 'devel' or 'atomic' image and choose the
 # installer settings accordingly
@@ -15,4 +15,4 @@ else
     pkexec calamares -c /etc/calamares/steamos-install/settings-devel
 fi
 
-xhost -local
+xhost -local:
