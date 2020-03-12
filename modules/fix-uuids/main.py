@@ -75,7 +75,10 @@ def run():
     partitions = libcalamares.globalstorage.value("partitions")
 
     # Make sure every partition change has been taken into account
-    subprocess.run(["partprobe"])
+    ret = subprocess.run(["partprobe"])
+    if ret.returncode != 0:
+        return (_("Failed to reread partition table"),
+                _("partprobe exited with {}").format(ret.returncode))
 
     for part in partitions:
         if not part["mountPoint"]:
@@ -88,6 +91,9 @@ def run():
             if ret.returncode == 0:
                 # Get source partition label
                 label = ret.stdout.rstrip()
+            else:
+                return (_("Failed to get partition label"),
+                        _("blkid exited with {}: \"{}\"").format(ret.returncode, ret.stderr.rstrip()))
         else:
             ret = subprocess.run(["blkid", "-o", "value", "-s", "LABEL", part["device"]],
                                  capture_output=True, text=True)
@@ -98,21 +104,36 @@ def run():
                 # the first part (before "-A" or "-B")
                 if "fat" in part["fsName"] and len(label) > 2:
                     label = label[:-2].lower() + label[-2:]
+            else:
+                return (_("Failed to get filesystem label for device {}").format(part["device"]),
+                        _("blkid exited with {}: \"{}\"").format(ret.returncode, ret.stderr.rstrip()))
 
         # Set destination partition attributes
         device, partnum = get_device_and_partition(part["device"])
         if label is not None:
             if len(label) == 0 and "esp" in part["mountPoint"]:
                 label = "esp"
-            subprocess.run(["sfdisk", "--part-label", device, partnum, label])
+            ret = subprocess.run(["sfdisk", "--part-label", device, partnum, label])
+            if ret.returncode != 0:
+                return (_("Failed to set partition label"),
+                        _("sfdisk exited with {}: \"{}\"").format(ret.returncode))
 
             # Get partition type based on partition label
             type = get_partition_type(label)
             if type is not None:
-                subprocess.run(["sfdisk", "--part-type", device, partnum, PART_TYPES[type]])
+                ret = subprocess.run(["sfdisk", "--part-type", device, partnum, PART_TYPES[type]])
+                if ret.returncode != 0:
+                    return (_("Failed to set partition type"),
+                            _("sfdisk exited with {}: \"{}\"").format(ret.returncode))
                 if "fat" in part["fsName"]:
-                    subprocess.run(["fatlabel", part["device"], type])
+                    ret = subprocess.run(["fatlabel", part["device"], type])
+                    if ret.returncode != 0:
+                        return (_("Failed to set fat label"),
+                                _("fatlabel exited with {}: \"{}\"").format(ret.returncode))
                 elif "ext" in part["fsName"]:
-                    subprocess.run(["e2label", part["device"], type])
+                    ret = subprocess.run(["e2label", part["device"], type])
+                    if ret.returncode != 0:
+                        return (_("Failed to set ext label"),
+                                _("e2label exited with {}: \"{}\"").format(ret.returncode))
 
     return None
