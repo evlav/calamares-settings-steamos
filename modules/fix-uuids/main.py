@@ -3,7 +3,7 @@
 #
 # === This file is part of Calamares - <https://github.com/calamares> ===
 #
-#   Copyright 2019, Collabora Ltd <arnaud.ferraris@collabora.com>
+#   Copyright 2019-2020, Collabora Ltd <arnaud.ferraris@collabora.com>
 #
 #   Calamares is free software: you can redistribute it and/or modify
 #   it under the terms of the GNU General Public License as published by
@@ -72,7 +72,6 @@ def get_device_and_partition(device):
     return basedevice, partnum
 
 def run():
-    label = ""
     partitions = libcalamares.globalstorage.value("partitions")
 
     # Make sure every partition change has been taken into account
@@ -82,6 +81,7 @@ def run():
         if not part["mountPoint"]:
             continue
 
+        label = None
         if "source" in part:
             ret = subprocess.run(["blkid", "-o", "value", "-s", "PARTLABEL", part["source"]],
                                  capture_output=True, text=True)
