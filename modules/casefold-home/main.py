@@ -3,7 +3,7 @@
 #
 # === This file is part of Calamares - <https://github.com/calamares> ===
 #
-#   Copyright 2019, Collabora Ltd <arnaud.ferraris@collabora.com>
+#   Copyright 2019-2020, Collabora Ltd <arnaud.ferraris@collabora.com>
 #
 #   Calamares is free software: you can redistribute it and/or modify
 #   it under the terms of the GNU General Public License as published by
@@ -31,7 +31,6 @@ def pretty_name():
     return _("Tuning home filesystem.")
 
 def run():
-    label = ""
     partitions = libcalamares.globalstorage.value("partitions")
 
     for part in partitions:
