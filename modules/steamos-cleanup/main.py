@@ -67,4 +67,9 @@ def run():
     if os.path.exists(var_boot_dir):
         shutil.rmtree(var_boot_dir)
 
+    # Remove the steamos-installer shortcup on Desktop.
+    steamos_install_desktop = os.path.join(root_mount_point, "home", "steamos", "Desktop", "steamos-install.desktop")
+    if os.path.exists(steamos_install_desktop):
+        os.remove(steamos_install_desktop)
+
     return None
