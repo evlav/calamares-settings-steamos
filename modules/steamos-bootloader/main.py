@@ -77,7 +77,7 @@ def run():
     os.makedirs(target_steamos_dir)
 
     # Install chainloader
-    check_target_env_call(["steamcl-install", "--flags", "restricted"])
+    check_target_env_call(["steamcl-install", "--flags", "restricted", "--force-extra-removable"])
 
     # Create partition definitions
     devices = []
