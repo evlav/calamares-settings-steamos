@@ -94,7 +94,7 @@ strings:
 #
 # These filenames can also use substitutions from os-release (see above).
 images:
-    productLogo:         "steamos-logo.png"
+    productLogo:         "/usr/share/pixmaps/steamos.png"
     productIcon:         "steamos-logo.png"
     productWelcome:      "welcome.png"
 
