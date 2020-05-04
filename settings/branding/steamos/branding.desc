@@ -95,7 +95,7 @@ strings:
 # These filenames can also use substitutions from os-release (see above).
 images:
     productLogo:         "/usr/share/pixmaps/steamos.png"
-    productIcon:         "steamos-logo.png"
+    productIcon:         "/usr/share/icons/hicolor/256x256/apps/steamos-install.png"
     productWelcome:      "welcome.png"
 
 # The slideshow is displayed during execution steps (e.g. when the
