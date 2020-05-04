@@ -1,0 +1,179 @@
+#!/bin/bash
+# -*- mode: sh; indent-tabs-mode: nil; sh-basic-offset: 4; -*-
+# vim: et sts=4 sw=4
+
+#  SPDX-License-Identifier: LGPL-2.1+
+#
+#  Copyright © 2020 Collabora Ltd.
+#  Copyright © 2020 Valve Corporation.
+#
+#  This file is part of calamares-settings-steamos.
+#
+#  calamares-settings-steamos is free software; you can redistribute it and/or
+#  modify it under the terms of the GNU Lesser General Public License as
+#  published by the Free Software Foundation; either version 2.1 of the License,
+#  or (at your option) any later version.
+
+###
+# Script for deinstalling SteamOS from disk
+###
+
+set -e
+set -o pipefail
+
+if [[ $# -ne 1 ]]
+then
+    cat <<EOF
+Usage: ${0##*/} DEVICE
+
+Wipes the SteamOS partitions from the given DEVICE and the EFI boot-entries.
+EOF
+    exit 1
+fi
+
+cleanup() {
+    ret=$?
+    trap - 0
+    if mountpoint -q /mnt
+    then
+        umount -f /mnt
+    fi
+    if [[ "$ret" -ne 0 ]]
+    then
+        echo "The sfdisk backup files are available:"
+        ls -1 "${0##*/}-${1##*/}-*.bak"
+    fi
+
+    exit "$ret"
+}
+
+# Backup the partition table sectors
+sfdisk --backup "$1" --backup-file "${0##*/}" </dev/null >/dev/null
+trap 'cleanup $1' 0
+
+# Get the devices
+declare -ra PARTITIONS=(efi-{A,B} verity-{A,B} rootfs-{A,B} var-{A,B} home)
+mapfile -t devs < <(sfdisk -o "device,name" -l "$1" | sed -n '/Device/,/^$/{//d;p}')
+declare -A devices
+for dev in "${devs[@]}"
+do
+    read -r -a device < <(echo "$dev")
+    if [[ ${#device[@]} -lt 2 ]]
+    then
+        echo "Warning: ${device[0]}: No such PART-LABEL, skipping it!" >&2
+        continue
+    fi
+
+    # check if the device is a SteamOS partition using the GPT partition label:
+    for part in "${PARTITIONS[@]}"
+    do
+        if [[ "$part" == "${device[1]}" ]]
+        then
+            devices[${device[1]}]="${device[0]}"
+            break
+        fi
+    done
+done
+
+# Delete the devices from the GPT disk
+for dev in "${!devices[@]}"
+do
+    echo "Deleting partition '$dev' on device '${devices[$dev]}'..."
+    sfdisk --delete "$1" "${devices[$dev]/$1/}"
+done
+
+if [[ "${devices:-}" ]]
+then
+    # Re-read the partition table
+    partprobe "$1"
+
+    # Dump the GPT partition table
+    sfdisk --dump "$1"
+
+    echo "${#devices[*]} partition(s) deleted from device '$1'" >&2
+fi
+
+# Get the EFI System and the boot entries
+mapfile -t esps < <(sfdisk -o "device,uuid,type" -l "$1" | sed -n '/Device/,/^$/{//d;/EFI System$/p}')
+mapfile -t entries < <(efibootmgr -v | sed -n '/^Boot[0-9A-Fa-f]\{4,4\}\*/p')
+declare -A bootentries
+for dev in "${esps[@]}"
+do
+    read -r -a device < <(echo "$dev")
+    if [[ ${#device[@]} -lt 2 ]]
+    then
+        echo "Warning: ${device[0]}: No such entry label or partition UUID, skipping it!" >&2
+        continue
+    fi
+
+    # check if the boot entry is a SteamOS chainloader on the ESP device:
+    partnum="${device[0]/$1/}"
+    partuuid="${device[1],,}"
+    for entry in "${entries[@]}"
+    do
+        read -r -a words < <(echo "$entry")
+        entrynum="${words[0]:4:${#words[0]}-5}"
+        entrydev="${words[-1]}"
+        entrylabel="${words[*]:1:${#words[*]}-2}"
+        words[0]=
+        words[-1]=
+        if [[ $entrydev =~ ^HD\($partnum,GPT,$partuuid,.*\)/File\(\\EFI\\steamos\\steamcl.efi\)$ ]]
+        then
+            bootentries[$entrynum]="$partnum $partuuid $entrylabel"
+        fi
+    done
+done
+
+# Delete the entries from the EFI boot entries
+for entry in "${!bootentries[@]}"
+do
+    read -r partnum partuuid entrylabel < <(echo "${bootentries[$entry]}")
+    echo "Deleting entry '$entrylabel' (#$entrynum) on device '$entrydev'..."
+    efibootmgr -B -b "$entry"
+done
+
+if [[ "${bootentries:-}" ]]
+then
+    # Print the EFI boot entries
+    efibootmgr -v
+
+    echo "${#bootentries[@]} entries(s) deleted for device '$1'" >&2
+fi
+
+# Remove the SteamOS EFI binary
+for dev in "${esps[@]}"
+do
+    read -r -a device < <(echo "$dev")
+    if [[ ${#device[@]} -lt 2 ]]
+    then
+        echo "Warning: ${device[0]}: No such entry label or partition UUID, skipping it!" >&2
+        continue
+    fi
+
+    mount "${device[0]}" /mnt
+    if [[ -d /mnt/efi/steamos ]]
+    then
+        rmdir -p --ignore-fail-on-non-empty /mnt/efi/steamos/
+    elif [[ -d /mnt/efi ]]
+    then
+        rmdir -p --ignore-fail-on-non-empty /mnt/efi/
+    fi
+    mapfile -t files < <(find -L /mnt)
+    umount /mnt
+
+    # Delete the EFI System Partition from the GPT disk if it is empty
+    read -r -a esp < <(sfdisk -o "device,name" -l "$1" | sed -n "/Device/,/^$/{//d;/^${device[0]////\\/} /p}")
+    if [[ ${#files[@]} -eq 1 ]] && [[ "${esp[1]}" = "esp" ]]
+    then
+        echo "Deleting EFI System Partition on device '${device[0]}'..."
+        sfdisk --delete "$1" "${device[0]/$1/}"
+
+        # Re-read the partition table
+        partprobe "$1"
+
+        # Dump the GPT partition table
+        sfdisk --dump "$1"
+    fi
+done
+
+trap - 0
