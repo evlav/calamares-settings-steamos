@@ -110,14 +110,14 @@ def run():
     check_target_env_call(["steamos-grub-mkimage"])
     check_target_env_call(["update-grub"])
     boot_entry = None
-    ret = subprocess.run(["efibootmgr"], capture_output=True, text=True)
-    if ret.returncode == 0:
-        for line in ret.stdout.split('\n'):
-            if not line:
-                continue
-            words = line.split()
-            if len(words) >= 2 and words[0] == "BootOrder:":
-                boot_entry = words[1].split(',')[0]
+    efi_bootvars = subprocess.check_output(["efibootmgr"], text=True)
+    for line in efi_bootvars.split('\n'):
+        if not line:
+            continue
+        words = line.split()
+        if len(words) >= 2 and words[0] == "BootOrder:":
+            boot_entry = words[1].split(',')[0]
+            break
     if boot_entry:
         subprocess.call(["efibootmgr", "-n", boot_entry])
 
