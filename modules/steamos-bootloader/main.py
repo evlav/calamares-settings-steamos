@@ -40,6 +40,11 @@ def pretty_name():
     return _("Install SteamOS bootloader.")
 
 
+def get_devpath(device):
+    devname = os.path.basename(device)
+    return os.path.realpath(os.path.join("/sys/class/block", devname))
+
+
 def efi_label():
     if "efiBootloaderId" in libcalamares.job.configuration:
         efi_bootloader_id = libcalamares.job.configuration[
@@ -89,17 +94,18 @@ def install_steamcl(efi_directory):
     :param efi_directory:
     """
 
-    efidev = str()
     partitions = libcalamares.globalstorage.value("partitions")
     rootpath = libcalamares.globalstorage.value("rootMountPoint")
     bootloader_name = efi_label()
 
     # Identify important devices
+    efi_device = str()
+    esp_device = str()
     for part in partitions:
         if part["mountPoint"] == "/efi":
-            efidev = os.path.realpath(part["device"])
-
-    libcalamares.utils.debug("Installing to " + efidev)
+            efi_device = os.path.realpath(part["device"])
+        if part["mountPoint"] == efi_directory:
+            esp_device = os.path.realpath(part["device"])
 
     # Find out GRUB directory path relative to the host system
     target_efi = os.path.join(rootpath, "efi")
@@ -114,8 +120,18 @@ def install_steamcl(efi_directory):
     target_steamos_dir = os.path.join(target_efi, bootloader_name)
     os.makedirs(target_steamos_dir)
 
+    # ESP is on the same drive
+    # Note: steamcl walks through media to find a bootloader to load, and has
+    # its own algorithm to pick up the best candidate.
+    # The flag restricted restricts the lookup to the same media.
+    esp_parent_device = os.path.dirname(get_devpath(esp_device))
+    efi_parent_device = os.path.dirname(get_devpath(efi_device))
+    restricted = os.path.samefile(esp_parent_device, efi_parent_device)
+
     # Install chainloader
-    check_target_env_call(["steamcl-install", "--flags", "restricted", "--force-extra-removable"])
+    libcalamares.utils.debug("Chainloader: steamcl")
+    check_target_env_call(["steamcl-install", "--force-extra-removable"]
+                          + ([ "--flags", "restricted" ] if restricted else []))
 
     # Create partition definitions
     devices = []
@@ -145,6 +161,7 @@ def install_steamcl(efi_directory):
             break
 
     # Install GRUB bootloader, config and EFI BootNext
+    libcalamares.utils.debug("Bootloader: GRUB")
     check_target_env_call(["steamos-grub-mkimage"])
     check_target_env_call(["update-grub"])
 
