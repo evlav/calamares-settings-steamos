@@ -51,7 +51,7 @@ def efi_label():
     return efi_bootloader_id.translate(file_name_sanitizer)
 
 
-def vfat_lookup(parent, name):
+def vfat_correct_case(parent, name):
     '''
     VFAT can be tricky, as it is case-insensitive, but stores filenames in a
     case-sensitive way.
@@ -82,11 +82,11 @@ def efi_boot_next():
         subprocess.call([boot_mgr, "-n", boot_entry])
 
 
-def run():
+def install_steamcl(efi_directory):
     """
-    Starts procedure.
+    Installs steamcl as chainloader.
 
-    :return:
+    :param efi_directory:
     """
 
     efidev = str()
@@ -103,10 +103,10 @@ def run():
 
     # Find out GRUB directory path relative to the host system
     target_efi = os.path.join(rootpath, "efi")
-    target_efi_dir = vfat_lookup(target_efi, "EFI")
+    target_efi_dir = vfat_correct_case(target_efi, "EFI")
     if not os.path.exists(target_efi_dir):
         os.makedirs(target_efi_dir)
-    target_grub_dir = vfat_lookup(target_efi_dir, bootloader_name.lower())
+    target_grub_dir = vfat_correct_case(target_efi_dir, bootloader_name.lower())
     if not os.path.exists(target_grub_dir):
         os.makedirs(target_grub_dir)
 
@@ -130,7 +130,7 @@ def run():
     # Generate a default SteamOS bootconf file
     ret = subprocess.run(["steamos-bootconf"], capture_output=True, text=True)
     if ret.returncode == 0:
-        bootconf = open(vfat_lookup(target_steamos_dir, "bootconf"), "w")
+        bootconf = open(vfat_correct_case(target_steamos_dir, "bootconf"), "w")
         bootconf.write(ret.stdout)
         bootconf.close()
 
@@ -139,7 +139,7 @@ def run():
     cmdargs = cmdline.read().split(" ")
     for line in cmdargs:
         if "roothash" in line:
-            roothash_file = open(vfat_lookup(target_steamos_dir, "roothash"), "w")
+            roothash_file = open(vfat_correct_case(target_steamos_dir, "roothash"), "w")
             roothash_file.write(line.split("=")[1])
             roothash_file.close()
             break
@@ -149,5 +149,39 @@ def run():
     check_target_env_call(["update-grub"])
 
     efi_boot_next()
+
+
+def prepare_bootloader():
+    """
+    Prepares bootloader.
+
+    :return:
+    """
+    efi_directory = libcalamares.globalstorage.value("efiSystemPartition")
+
+    install_steamcl(efi_directory)
+
+
+def run():
+    """
+    Starts procedure and passes 'fw_type' to other routine.
+
+    :return:
+    """
+
+    fw_type = libcalamares.globalstorage.value("firmwareType")
+
+    if fw_type != "efi":
+        libcalamares.utils.warning( "Non-EFI system." )
+        return None
+
+    partitions = libcalamares.globalstorage.value("partitions")
+    efi_system_partition = libcalamares.globalstorage.value("efiSystemPartition")
+    esp_found = [ p for p in partitions if p["mountPoint"] == efi_system_partition ]
+    if not esp_found:
+        libcalamares.utils.warning( "EFI system, but nothing mounted on {!s}".format(efi_system_partition) )
+        return None
+
+    prepare_bootloader()
 
     return None
