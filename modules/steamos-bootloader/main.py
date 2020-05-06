@@ -18,11 +18,13 @@
 #   You should have received a copy of the GNU General Public License
 #   along with Calamares. If not, see <http://www.gnu.org/licenses/>.
 
-import libcalamares
 import os
 import subprocess
 
+import libcalamares
+
 from libcalamares.utils import check_target_env_call
+
 
 import gettext
 _ = gettext.translation("calamares-python",
@@ -30,14 +32,24 @@ _ = gettext.translation("calamares-python",
                         languages=libcalamares.utils.gettext_languages(),
                         fallback=True).gettext
 
+# This is the sanitizer used all over to tidy up filenames
+# to make identifiers (or to clean up names to make filenames).
+file_name_sanitizer = str.maketrans(" /()", "_-__")
+
 def pretty_name():
-    return _("Installing SteamOS bootloader.")
+    return _("Install SteamOS bootloader.")
+
 
 def efi_label():
-    branding = libcalamares.globalstorage.value("branding")
-    efi_bootloader_id = branding["bootloaderEntryName"]
-    file_name_sanitizer = str.maketrans(" /", "_-")
+    if "efiBootloaderId" in libcalamares.job.configuration:
+        efi_bootloader_id = libcalamares.job.configuration[
+                                "efiBootloaderId"]
+    else:
+        branding = libcalamares.globalstorage.value("branding")
+        efi_bootloader_id = branding["bootloaderEntryName"]
+
     return efi_bootloader_id.translate(file_name_sanitizer)
+
 
 def vfat_lookup(parent, name):
     '''
@@ -50,7 +62,33 @@ def vfat_lookup(parent, name):
             return os.path.join(parent, candidate)
     return os.path.join(parent, name)
 
+
+def efi_boot_next():
+    """
+    Tell EFI to definitely boot into the just-installed
+    system next time.
+    """
+    boot_mgr = "efibootmgr"
+    boot_entry = None
+    efi_bootvars = subprocess.check_output([boot_mgr], text=True)
+    for line in efi_bootvars.split('\n'):
+        if not line:
+            continue
+        words = line.split()
+        if len(words) >= 2 and words[0] == "BootOrder:":
+            boot_entry = words[1].split(',')[0]
+            break
+    if boot_entry:
+        subprocess.call([boot_mgr, "-n", boot_entry])
+
+
 def run():
+    """
+    Starts procedure.
+
+    :return:
+    """
+
     efidev = str()
     partitions = libcalamares.globalstorage.value("partitions")
     rootpath = libcalamares.globalstorage.value("rootMountPoint")
@@ -109,16 +147,7 @@ def run():
     # Install GRUB bootloader, config and EFI BootNext
     check_target_env_call(["steamos-grub-mkimage"])
     check_target_env_call(["update-grub"])
-    boot_entry = None
-    efi_bootvars = subprocess.check_output(["efibootmgr"], text=True)
-    for line in efi_bootvars.split('\n'):
-        if not line:
-            continue
-        words = line.split()
-        if len(words) >= 2 and words[0] == "BootOrder:":
-            boot_entry = words[1].split(',')[0]
-            break
-    if boot_entry:
-        subprocess.call(["efibootmgr", "-n", boot_entry])
+
+    efi_boot_next()
 
     return None
