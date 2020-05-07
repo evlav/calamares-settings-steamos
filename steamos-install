@@ -26,7 +26,7 @@ trap 'xhost -local:' 0
 # Check if we are running on a 'devel' or 'atomic' image and choose the
 # installer settings accordingly
 if grep -q "roothash" /proc/cmdline; then
-    pkexec calamares -c /etc/calamares/steamos-install/settings-atomic "$@"
+    pkexec calamares -c /usr/share/calamares-steamos/steamos-install/settings-atomic "$@"
 else
-    pkexec calamares -c /etc/calamares/steamos-install/settings-devel "$@"
+    pkexec calamares -c /usr/share/calamares-steamos/steamos-install/settings-devel "$@"
 fi

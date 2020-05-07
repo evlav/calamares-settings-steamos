@@ -36,7 +36,7 @@ done
 # Start calamares
 kwin_x11 &
 trap 'kill "$!"' 0
-calamares -c /etc/calamares/steamos-setup "$@"
+calamares -c /usr/share/calamares-steamos/steamos-setup "$@"
 mkdir -p /var/lib/calamares-steamos
 touch /var/lib/calamares-steamos/setup_complete
 rm -f /etc/sddm.conf.d/calamares-setup.conf \
