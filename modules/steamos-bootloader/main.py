@@ -56,18 +56,6 @@ def efi_label():
     return efi_bootloader_id.translate(file_name_sanitizer)
 
 
-def vfat_correct_case(parent, name):
-    '''
-    VFAT can be tricky, as it is case-insensitive, but stores filenames in a
-    case-sensitive way.
-    This function returns a filename with the proper case in order to avoid errors
-    '''
-    for candidate in os.listdir(parent):
-        if name.lower() == candidate.lower():
-            return os.path.join(parent, candidate)
-    return os.path.join(parent, name)
-
-
 def efi_boot_next():
     """
     Tell EFI to definitely boot into the just-installed
@@ -178,6 +166,13 @@ def install_grub():
     check_target_env_call(["update-grub"])
 
     efi_boot_next()
+
+
+def vfat_correct_case(parent, name):
+    for candidate in os.listdir(parent):
+        if name.lower() == candidate.lower():
+            return os.path.join(parent, candidate)
+    return os.path.join(parent, name)
 
 
 def prepare_bootloader():
