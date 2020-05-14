@@ -40,6 +40,22 @@ def pretty_name():
     return _("Install SteamOS bootloader.")
 
 
+def get_uuid():
+    """
+    Checks and passes 'uuid' to other routine.
+
+    :return:
+    """
+    partitions = libcalamares.globalstorage.value("partitions")
+
+    for partition in partitions:
+        if partition["mountPoint"] == "/":
+            libcalamares.utils.debug("Root partition uuid: \"{!s}\"".format(partition["uuid"]))
+            return partition["uuid"]
+
+    return ""
+
+
 def get_devpath(device):
     devname = os.path.basename(device)
     return os.path.realpath(os.path.join("/sys/class/block", devname))
