@@ -166,6 +166,12 @@ def install_steamcl(efi_directory):
             roothash_file.close()
             break
 
+
+def install_grub():
+    """
+    Installs grub as bootloader.
+    """
+
     # Install GRUB bootloader, config and EFI BootNext
     libcalamares.utils.debug("Bootloader: GRUB")
     check_target_env_call(["steamos-grub-mkimage"])
@@ -184,6 +190,7 @@ def prepare_bootloader():
 
     install_steamcl(efi_directory)
 
+    install_grub()
 
 def run():
     """
