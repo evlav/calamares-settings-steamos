@@ -40,18 +40,19 @@ def pretty_name():
     return _("Install SteamOS bootloader.")
 
 
-def get_uuid():
+def get_partuuid(mountpoint):
     """
-    Checks and passes 'uuid' to other routine.
+    Checks and passes 'partuuid' to other routine.
 
+    :param mountpoint:
     :return:
     """
     partitions = libcalamares.globalstorage.value("partitions")
 
     for partition in partitions:
-        if partition["mountPoint"] == "/":
-            libcalamares.utils.debug("Root partition uuid: \"{!s}\"".format(partition["uuid"]))
-            return partition["uuid"]
+        if partition["mountPoint"] == mountpoint:
+            libcalamares.utils.debug("{!s} partuuid: \"{!s}\"".format(mountpoint, partition["partuuid"]))
+            return partition["partuuid"]
 
     return ""
 
@@ -72,20 +73,24 @@ def efi_label():
     return efi_bootloader_id.translate(file_name_sanitizer)
 
 
-def efi_boot_next():
+def efi_boot_next(partition_uuid, bootloader_name):
     """
     Tell EFI to definitely boot into the just-installed
     system next time.
+
+    :param partition_uuid:
+    :param bootloader_name:
     """
+
     boot_mgr = "efibootmgr"
     boot_entry = None
-    efi_bootvars = subprocess.check_output([boot_mgr], text=True)
+    efi_bootvars = subprocess.check_output([boot_mgr, "-v"], text=True)
     for line in efi_bootvars.split('\n'):
         if not line:
             continue
         words = line.split()
-        if len(words) >= 2 and words[0] == "BootOrder:":
-            boot_entry = words[1].split(',')[0]
+        if len(words) >= 3 and words[1] == bootloader_name and words[-1].find(partition_uuid.lower()) != -1:
+            boot_entry = words[0][4:8]
             break
     if boot_entry:
         subprocess.call([boot_mgr, "-n", boot_entry])
@@ -171,9 +176,11 @@ def install_steamcl(efi_directory):
             break
 
 
-def install_grub():
+def install_grub(efi_directory):
     """
     Installs grub as bootloader.
+
+    :param efi_directory:
     """
 
     # Install GRUB bootloader, config and EFI BootNext
@@ -181,7 +188,7 @@ def install_grub():
     check_target_env_call(["steamos-grub-mkimage"])
     check_target_env_call(["update-grub"])
 
-    efi_boot_next()
+    efi_boot_next(get_partuuid(efi_directory), efi_label())
 
 
 def vfat_correct_case(parent, name):
@@ -201,7 +208,7 @@ def prepare_bootloader():
 
     install_steamcl(efi_directory)
 
-    install_grub()
+    install_grub(efi_directory)
 
 def run():
     """
