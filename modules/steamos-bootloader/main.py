@@ -120,6 +120,11 @@ def install_steamcl(efi_directory):
     target_steamos_dir = os.path.join(target_efi, bootloader_name)
     os.makedirs(target_steamos_dir)
 
+    # Workaround for some UEFI firmwares
+    FALLBACK = "installEFIFallback"
+    libcalamares.utils.debug("UEFI Fallback: " + str(libcalamares.job.configuration.get(FALLBACK, "<unset>")))
+    extra_removable = libcalamares.job.configuration.get(FALLBACK, True)
+
     # ESP is on the same drive
     # Note: steamcl walks through media to find a bootloader to load, and has
     # its own algorithm to pick up the best candidate.
@@ -130,7 +135,8 @@ def install_steamcl(efi_directory):
 
     # Install chainloader
     libcalamares.utils.debug("Chainloader: steamcl")
-    check_target_env_call(["steamcl-install", "--force-extra-removable"]
+    check_target_env_call(["steamcl-install"]
+                          + ([ "--force-extra-removable" ] if extra_removable else [])
                           + ([ "--flags", "restricted" ] if restricted else []))
 
     # Create partition definitions
