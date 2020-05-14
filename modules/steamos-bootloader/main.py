@@ -96,11 +96,11 @@ def efi_boot_next(partition_uuid, bootloader_name):
         subprocess.call([boot_mgr, "-n", boot_entry])
 
 
-def install_steamcl(efi_directory):
+def install_steamcl(esp_directory):
     """
     Installs steamcl as chainloader.
 
-    :param efi_directory:
+    :param esp_directory:
     """
 
     partitions = libcalamares.globalstorage.value("partitions")
@@ -113,7 +113,7 @@ def install_steamcl(efi_directory):
     for part in partitions:
         if part["mountPoint"] == "/efi":
             efi_device = os.path.realpath(part["device"])
-        if part["mountPoint"] == efi_directory:
+        if part["mountPoint"] == esp_directory:
             esp_device = os.path.realpath(part["device"])
 
     # Find out GRUB directory path relative to the host system
@@ -204,11 +204,11 @@ def prepare_bootloader():
 
     :return:
     """
-    efi_directory = libcalamares.globalstorage.value("efiSystemPartition")
+    esp_directory = libcalamares.globalstorage.value("efiSystemPartition")
 
-    install_steamcl(efi_directory)
+    install_steamcl(esp_directory)
 
-    install_grub(efi_directory)
+    install_grub(esp_directory)
 
 def run():
     """
