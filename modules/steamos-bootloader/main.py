@@ -81,8 +81,7 @@ def efi_boot_next(partition_uuid, bootloader_name):
     :param partition_uuid:
     :param bootloader_name:
     """
-
-    boot_mgr = "efibootmgr"
+    boot_mgr = libcalamares.job.configuration["efiBootMgr"]
     boot_entry = None
     efi_bootvars = subprocess.check_output([boot_mgr, "-v"], text=True)
     for line in efi_bootvars.split('\n'):
