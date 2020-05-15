@@ -190,7 +190,11 @@ def install_grub(efi_directory):
                            "--efi-directory=" + "/efi",
                            "--bootloader-id=" + "steamos",
                            "--force"])
-    check_target_env_call(["update-grub"])
+
+    # The input file /etc/default/grub should already be filled out by the
+    # grubcfg job module.
+    check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
+                           "-o", libcalamares.job.configuration["grubCfg"]])
 
     efi_boot_next(get_partuuid(efi_directory), efi_label())
 
