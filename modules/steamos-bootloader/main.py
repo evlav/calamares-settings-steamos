@@ -185,7 +185,11 @@ def install_grub(efi_directory):
 
     # Install GRUB bootloader, config and EFI BootNext
     libcalamares.utils.debug("Bootloader: GRUB")
-    check_target_env_call(["grub-mkimage"])
+    check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                           "--target=" + "x86_64-efi",
+                           "--efi-directory=" + "/efi",
+                           "--bootloader-id=" + "steamos",
+                           "--force"])
     check_target_env_call(["update-grub"])
 
     efi_boot_next(get_partuuid(efi_directory), efi_label())
