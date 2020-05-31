@@ -156,7 +156,7 @@ def install_steamcl(efi_directory):
             continue
         devices.append(os.path.realpath(part["device"]))
     check_target_env_call(["steamos-partdefs", "--devices", " ".join(devices),
-                           os.path.join("/efi", bootloader_name, "partsets")])
+                           os.path.join("/efi", bootloader_name, "partitions")])
 
     # Generate a default SteamOS bootconf file
     ret = subprocess.run(["steamos-bootconf"], capture_output=True, text=True)
