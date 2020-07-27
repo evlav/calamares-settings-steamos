@@ -44,4 +44,4 @@ rm -f /etc/sddm.conf.d/calamares-setup.conf \
       /root/.xsessions/steamos-setup.desktop
 trap - 0
 kill "$!"
-systemctl restart sddm
+systemctl restart sddm.service
