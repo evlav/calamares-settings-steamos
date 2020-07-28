@@ -128,7 +128,7 @@ done
 for entrynum in "${!bootentries[@]}"
 do
     read -r partnum partuuid entrylabel < <(echo "${bootentries[$entry]}")
-    echo "Deleting entry '$entrylabel' (#$entrynum) on device '$entrydev'..."
+    echo "Deleting entry '$entrylabel' (#$entrynum) on device 'HD($partnum,GPT,$partuuid)'..."
     efibootmgr -B -b "$entrynum"
 done
 
