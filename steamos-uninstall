@@ -125,11 +125,11 @@ do
 done
 
 # Delete the entries from the EFI boot entries
-for entry in "${!bootentries[@]}"
+for entrynum in "${!bootentries[@]}"
 do
     read -r partnum partuuid entrylabel < <(echo "${bootentries[$entry]}")
     echo "Deleting entry '$entrylabel' (#$entrynum) on device '$entrydev'..."
-    efibootmgr -B -b "$entry"
+    efibootmgr -B -b "$entrynum"
 done
 
 if [[ "${bootentries:-}" ]]
