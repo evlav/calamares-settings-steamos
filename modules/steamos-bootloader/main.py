@@ -81,8 +81,7 @@ def efi_boot_next(partition_uuid, bootloader_name):
     :param partition_uuid:
     :param bootloader_name:
     """
-
-    boot_mgr = "efibootmgr"
+    boot_mgr = libcalamares.job.configuration["efiBootMgr"]
     boot_entry = None
     efi_bootvars = subprocess.check_output([boot_mgr, "-v"], text=True)
     for line in efi_bootvars.split('\n'):
@@ -96,11 +95,11 @@ def efi_boot_next(partition_uuid, bootloader_name):
         subprocess.call([boot_mgr, "-n", boot_entry])
 
 
-def install_steamcl(efi_directory):
+def install_steamcl(esp_directory):
     """
     Installs steamcl as chainloader.
 
-    :param efi_directory:
+    :param esp_directory:
     """
 
     partitions = libcalamares.globalstorage.value("partitions")
@@ -113,7 +112,7 @@ def install_steamcl(efi_directory):
     for part in partitions:
         if part["mountPoint"] == "/efi":
             efi_device = os.path.realpath(part["device"])
-        if part["mountPoint"] == efi_directory:
+        if part["mountPoint"] == esp_directory:
             esp_device = os.path.realpath(part["device"])
 
     # Find out GRUB directory path relative to the host system
@@ -185,8 +184,16 @@ def install_grub(efi_directory):
 
     # Install GRUB bootloader, config and EFI BootNext
     libcalamares.utils.debug("Bootloader: GRUB")
-    check_target_env_call(["grub-mkimage"])
-    check_target_env_call(["update-grub"])
+    check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                           "--target=" + "x86_64-efi",
+                           "--efi-directory=" + "/efi",
+                           "--bootloader-id=" + "steamos",
+                           "--force"])
+
+    # The input file /etc/default/grub should already be filled out by the
+    # grubcfg job module.
+    check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
+                           "-o", libcalamares.job.configuration["grubCfg"]])
 
     efi_boot_next(get_partuuid(efi_directory), efi_label())
 
@@ -204,11 +211,11 @@ def prepare_bootloader():
 
     :return:
     """
-    efi_directory = libcalamares.globalstorage.value("efiSystemPartition")
+    esp_directory = libcalamares.globalstorage.value("efiSystemPartition")
 
-    install_steamcl(efi_directory)
+    install_steamcl(esp_directory)
 
-    install_grub(efi_directory)
+    install_grub(esp_directory)
 
 def run():
     """
