@@ -3,6 +3,17 @@
 #
 # === This file is part of Calamares - <https://github.com/calamares> ===
 #
+#   Copyright 2014, Aurélien Gâteau <agateau@kde.org>
+#   Copyright 2014, Anke Boersma <demm@kaosx.us>
+#   Copyright 2014, Daniel Hillenbrand <codeworkx@bbqlinux.org>
+#   Copyright 2014, Benjamin Vaudour <benjamin.vaudour@yahoo.fr>
+#   Copyright 2014-2019, Kevin Kofler <kevin.kofler@chello.at>
+#   Copyright 2015-2018, Philip Mueller <philm@manjaro.org>
+#   Copyright 2016-2017, Teo Mrnjavac <teo@kde.org>
+#   Copyright 2017, Alf Gaida <agaida@siduction.org>
+#   Copyright 2017-2019, Adriaan de Groot <groot@kde.org>
+#   Copyright 2017, Gabriel Craciunescu <crazy@frugalware.org>
+#   Copyright 2017, Ben Green <Bezzy1999@hotmail.com>
 #   Copyright 2019-2020, Collabora Ltd <arnaud.ferraris@collabora.com>
 #
 #   Calamares is free software: you can redistribute it and/or modify
@@ -95,6 +106,52 @@ def efi_boot_next(partition_uuid, bootloader_name):
         subprocess.call([boot_mgr, "-n", boot_entry])
 
 
+def install_grub(efi_directory):
+    """
+    Installs grub as bootloader, either in pc or efi mode.
+
+    :param efi_directory:
+    """
+    libcalamares.utils.debug("Bootloader: grub (efi)")
+    install_path = libcalamares.globalstorage.value("rootMountPoint")
+    install_efi_directory = install_path + efi_directory
+
+    if not os.path.isdir(install_efi_directory):
+        os.makedirs(install_efi_directory)
+
+    efi_bootloader_id = efi_label()
+    efi_target = "x86_64-efi"
+    efi_grub_file = "grubx64.efi"
+    efi_boot_file = "bootx64.efi"
+
+    check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                           "--target=" + efi_target,
+                           "--efi-directory=" + efi_directory,
+                           "--bootloader-id=" + efi_bootloader_id,
+                           "--force"])
+
+    # VFAT is weird, see issue CAL-385
+    install_efi_directory_firmware = (vfat_correct_case(
+                                          install_efi_directory,
+                                          "EFI"))
+    if not os.path.exists(install_efi_directory_firmware):
+        os.makedirs(install_efi_directory_firmware)
+
+    # there might be several values for the boot directory
+    # most usual they are boot, Boot, BOOT
+
+    install_efi_boot_directory = (vfat_correct_case(
+                                      install_efi_directory_firmware,
+                                      "boot"))
+    if not os.path.exists(install_efi_boot_directory):
+        os.makedirs(install_efi_boot_directory)
+
+    # The input file /etc/default/grub should already be filled out by the
+    # grubcfg job module.
+    check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
+                           "-o", libcalamares.job.configuration["grubCfg"]])
+
+
 def install_steamcl(esp_directory):
     """
     Installs steamcl as chainloader.
@@ -174,28 +231,8 @@ def install_steamcl(esp_directory):
             roothash_file.close()
             break
 
-
-def install_grub(efi_directory):
-    """
-    Installs grub as bootloader.
-
-    :param efi_directory:
-    """
-
-    # Install GRUB bootloader, config and EFI BootNext
-    libcalamares.utils.debug("Bootloader: GRUB")
-    check_target_env_call([libcalamares.job.configuration["grubInstall"],
-                           "--target=" + "x86_64-efi",
-                           "--efi-directory=" + "/efi",
-                           "--bootloader-id=" + "steamos",
-                           "--force"])
-
-    # The input file /etc/default/grub should already be filled out by the
-    # grubcfg job module.
-    check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
-                           "-o", libcalamares.job.configuration["grubCfg"]])
-
-    efi_boot_next(get_partuuid(efi_directory), efi_label())
+    # Set the next boot entry
+    efi_boot_next(get_partuuid(esp_directory), efi_label())
 
 
 def vfat_correct_case(parent, name):
@@ -215,7 +252,7 @@ def prepare_bootloader():
 
     install_steamcl(esp_directory)
 
-    install_grub(esp_directory)
+    install_grub("/efi")
 
 def run():
     """
