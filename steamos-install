@@ -23,10 +23,23 @@ set -e
 xhost +local:
 trap 'xhost -local:' 0
 
-# Check if we are running on a 'devel' or 'atomic' image and choose the
-# installer settings accordingly
-if grep -q "roothash" /proc/cmdline; then
-    pkexec calamares -c /usr/share/calamares-steamos/steamos-install/settings-atomic "$@"
-else
-    pkexec calamares -c /usr/share/calamares-steamos/steamos-install/settings-devel "$@"
+# Check if the config is set through the command-line
+for arg in "$@"; do
+    if [ "$arg" = "-c" ] || [ "$arg" = "--config" ]; then
+        config=set
+    fi
+done
+
+if [[ ! "$config" ]]; then
+    # Check if we are running on a 'devel' or 'atomic' image and choose the
+    # installer settings accordingly
+    if grep -q "roothash" /proc/cmdline; then
+        config=/usr/share/calamares-steamos/steamos-install/settings-atomic
+    else
+        config=/usr/share/calamares-steamos/steamos-install/settings-devel
+    fi
+    set -- -c "$config" "$@"
 fi
+unset config
+
+pkexec calamares "$@"
