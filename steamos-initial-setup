@@ -36,12 +36,12 @@ done
 # Start calamares
 kwin_x11 &
 trap 'kill "$!"' 0
-calamares -c /usr/share/calamares-steamos/steamos-setup "$@"
+calamares -c /usr/share/calamares-steamos/steamos-initial-setup "$@"
 mkdir -p /var/lib/calamares-steamos
-touch /var/lib/calamares-steamos/setup_complete
-rm -f /etc/sddm.conf.d/calamares-setup.conf \
+touch /var/lib/calamares-steamos/initial_setup_complete
+rm -f /etc/sddm.conf.d/calamares-initial-setup.conf \
       /root/.config/kwinrulesrc \
-      /root/.xsessions/steamos-setup.desktop
+      /root/.xsessions/steamos-initial-setup.desktop
 trap - 0
 kill "$!"
 systemctl restart sddm.service
