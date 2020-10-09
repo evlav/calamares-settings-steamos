@@ -31,14 +31,7 @@ for arg in "$@"; do
 done
 
 if [[ ! "$config" ]]; then
-    # Check if we are running on a 'devel' or 'atomic' image and choose the
-    # installer settings accordingly
-    if grep -q "roothash" /proc/cmdline; then
-        config=/usr/share/calamares-steamos/steamos-install/settings-atomic
-    else
-        config=/usr/share/calamares-steamos/steamos-install/settings-devel
-    fi
-    set -- -c "$config" "$@"
+    set -- -c "/usr/share/calamares-steamos/steamos-install/settings-atomic" "$@"
 fi
 unset config
 

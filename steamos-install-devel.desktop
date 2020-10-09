@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install SteamOS (Developer Edition)
+GenericName=SteamOS Installer (Developer Edition)
+Exec=/usr/bin/steamos-install-devel
+TryExec=/usr/bin/steamos-install-devel
+Comment=Calamares — Installer for SteamOS Holo (Developer Edition)
+Keywords=calamares;system;install;installer
+Icon=steamos-install
+Terminal=false
+Categories=Qt;System;
