@@ -210,7 +210,7 @@ def install_steamcl(esp_directory):
 
     # Install chainloader
     libcalamares.utils.debug("Chainloader: steamcl")
-    check_target_env_call(["steamcl-install"]
+    check_target_env_call([libcalamares.job.configuration["steamclInstall"]
                           + ([ "--force-extra-removable" ] if extra_removable else [])
                           + ([ "--flags", "restricted" ] if restricted else []))
 
@@ -221,11 +221,13 @@ def install_steamcl(esp_directory):
         if not part["mountPoint"]:
             continue
         devices.append(os.path.realpath(part["device"]))
-    check_target_env_call(["steamos-partsets", "--devices", " ".join(devices),
-                           os.path.join("/efi", bootloader_name, "partsets")])
+    check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
+                          ("--devices", " ".join(devices),
+                          os.path.join("/efi", bootloader_name, "partsets")])
 
     # Generate a default SteamOS bootconf file
-    ret = subprocess.run(["steamos-bootconf"], capture_output=True, text=True)
+    ret = subprocess.run([libcalamares.job.configuration["steamosBootconf"],
+                         capture_output=True, text=True)
     if ret.returncode == 0:
         bootconf = open(vfat_correct_case(target_steamos_dir, "bootconf"), "w")
         bootconf.write(ret.stdout)
