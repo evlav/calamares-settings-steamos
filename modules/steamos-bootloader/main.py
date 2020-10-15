@@ -155,8 +155,11 @@ def install_grub(efi_directory):
 
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
-    check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
-                           "-o", libcalamares.job.configuration["grubCfg"]])
+    if libcalamares.job.configuration["grubUpdate"]:
+        check_target_env_call([libcalamares.job.configuration["grubUpdate"])
+    else:
+        check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
+                               "-o", libcalamares.job.configuration["grubCfg"]])
 
 
 def install_steamcl(esp_directory):
