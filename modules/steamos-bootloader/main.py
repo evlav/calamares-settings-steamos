@@ -115,8 +115,8 @@ def install_grub(efi_directory):
     efi_grub_file = "grubx64.efi"
     efi_boot_file = "bootx64.efi"
 
-    if check_target_env_call([libcalamares.job.configuration["grubMkimage"]):
-        check_target_env_call([libcalamares.job.configuration["grubMkimage"]
+    if check_target_env_call([libcalamares.job.configuration["grubMkimage"]]):
+        check_target_env_call([libcalamares.job.configuration["grubMkimage"],
                                "--format=" + efi_target,
                                "--output=" + os.path.join(efi_directory, "EFI",
                                                           efi_bootloader_id,
@@ -147,7 +147,7 @@ def install_grub(efi_directory):
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
     if libcalamares.job.configuration["grubUpdate"]:
-        check_target_env_call([libcalamares.job.configuration["grubUpdate"])
+        check_target_env_call([libcalamares.job.configuration["grubUpdate"]])
     else:
         check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
                                "-o", libcalamares.job.configuration["grubCfg"]])
@@ -201,7 +201,7 @@ def install_steamcl(esp_directory):
 
     # Install chainloader
     libcalamares.utils.debug("Chainloader: steamcl")
-    check_target_env_call([libcalamares.job.configuration["steamclInstall"]
+    check_target_env_call([libcalamares.job.configuration["steamclInstall"]]
                           + ([ "--force-extra-removable" ] if extra_removable else [])
                           + ([ "--flags", "restricted" ] if restricted else []))
 
@@ -213,11 +213,11 @@ def install_steamcl(esp_directory):
             continue
         devices.append(os.path.realpath(part["device"]))
     check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
-                          ("--devices", " ".join(devices),
+                          "--devices", " ".join(devices),
                           os.path.join("/efi", bootloader_name, "partsets")])
 
     # Generate a default SteamOS bootconf file
-    ret = subprocess.run([libcalamares.job.configuration["steamosBootconf"],
+    ret = subprocess.run([libcalamares.job.configuration["steamosBootconf"]],
                          capture_output=True, text=True)
     if ret.returncode == 0:
         bootconf = open(vfat_correct_case(target_steamos_dir, "bootconf"), "w")
