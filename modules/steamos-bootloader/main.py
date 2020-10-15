@@ -115,12 +115,12 @@ def install_grub(efi_directory):
     efi_grub_file = "grubx64.efi"
     efi_boot_file = "bootx64.efi"
 
-    if check_target_env_call([libcalamares.job.configuration["grubMkimage"]]):
+    if libcalamares.job.configuration["grubMkimage"]:
         check_target_env_call([libcalamares.job.configuration["grubMkimage"],
                                "--format=" + efi_target,
                                "--output=" + os.path.join(efi_directory, "EFI",
                                                           efi_bootloader_id,
-                                                          grubx64.efi)])
+                                                          efi_boot_file)])
     else:
         check_target_env_call([libcalamares.job.configuration["grubInstall"],
                                "--target=" + efi_target,
