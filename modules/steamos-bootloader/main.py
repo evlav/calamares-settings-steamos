@@ -153,7 +153,7 @@ def install_grub(efi_directory):
                                "-o", libcalamares.job.configuration["grubCfg"]])
 
 
-def install_steamcl(esp_directory):
+def install_steamcl(esp_directory, efi_directory):
     """
     Installs steamcl as chainloader.
 
@@ -168,7 +168,7 @@ def install_steamcl(esp_directory):
     efi_device = str()
     esp_device = str()
     for part in partitions:
-        if part["mountPoint"] == "/efi":
+        if part["mountPoint"] == efi_directory:
             efi_device = os.path.realpath(part["device"])
         if part["mountPoint"] == esp_directory:
             esp_device = os.path.realpath(part["device"])
@@ -252,10 +252,13 @@ def prepare_bootloader():
     :return:
     """
     esp_directory = libcalamares.globalstorage.value("efiSystemPartition")
+    efi_directories = ["/efi"]
+    if os.path.exists("/tmp/efi-Dev"):
+        efi_directories += "/tmp/efi-Dev"
 
-    install_steamcl(esp_directory)
-
-    install_grub("/efi")
+    for efi_directory in efi_directories:
+        install_steamcl(esp_directory, efi_directory)
+        install_grub(efi_directory)
 
 def run():
     """
