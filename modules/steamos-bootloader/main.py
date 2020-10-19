@@ -120,7 +120,7 @@ def install_grub(efi_directory):
                                "--format=" + efi_target,
                                "--output=" + os.path.join(efi_directory, "EFI",
                                                           efi_bootloader_id,
-                                                          efi_boot_file)])
+                                                          efi_grub_file)])
     else:
         check_target_env_call([libcalamares.job.configuration["grubInstall"],
                                "--target=" + efi_target,
