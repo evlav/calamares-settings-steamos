@@ -174,7 +174,7 @@ def install_steamcl(esp_directory, efi_directory):
             esp_device = os.path.realpath(part["device"])
 
     # Find out GRUB directory path relative to the host system
-    target_efi = os.path.join(rootpath, "efi")
+    target_efi = rootpath + efi_directory
     target_efi_dir = vfat_correct_case(target_efi, "EFI")
     if not os.path.exists(target_efi_dir):
         os.makedirs(target_efi_dir)
@@ -214,7 +214,7 @@ def install_steamcl(esp_directory, efi_directory):
         devices.append(os.path.realpath(part["device"]))
     check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
                           "--devices", " ".join(devices),
-                          os.path.join("/efi", bootloader_name, "partsets")])
+                          os.path.join(efi_directory, bootloader_name, "partsets")])
 
     # Generate a default SteamOS bootconf file
     ret = subprocess.run([libcalamares.job.configuration["steamosBootconf"]],
