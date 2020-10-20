@@ -253,8 +253,10 @@ def prepare_bootloader():
     """
     esp_directory = libcalamares.globalstorage.value("efiSystemPartition")
     efi_directories = ["/efi"]
-    if os.path.exists("/tmp/efi-Dev"):
-        efi_directories += "/tmp/efi-Dev"
+    partitions = libcalamares.globalstorage.value("partitions")
+    for part in partitions:
+        if part["mountPoint"] == "/tmp/efi-Dev":
+            efi_directories.append(part["mountPoint"])
 
     for efi_directory in efi_directories:
         install_steamcl(esp_directory, efi_directory)
