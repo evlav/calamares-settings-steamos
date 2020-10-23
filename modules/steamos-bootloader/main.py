@@ -144,6 +144,9 @@ def install_grub(efi_directory):
     if not os.path.exists(install_efi_boot_directory):
         os.makedirs(install_efi_boot_directory)
 
+    if libcalamares.job.configuration["noVerity"]:
+        os.environ['GRUB_DISABLE_STEAMOS_VERITY'] = 'true'
+
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
     if libcalamares.job.configuration["grubUpdate"]:
