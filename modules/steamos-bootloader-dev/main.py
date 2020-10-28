@@ -117,17 +117,25 @@ def install_grub(efi_directory):
     efi_boot_file = "bootx64.efi"
 
     if libcalamares.job.configuration["grubMkimage"]:
-        check_target_env_call([libcalamares.job.configuration["grubMkimage"],
+        ret = subprocess.run(["arch-chroot",
+                              install_path,
+                              libcalamares.job.configuration["grubMkimage"],
                                "--format=" + efi_target,
                                "--output=" + os.path.join(efi_directory, "EFI",
                                                           efi_bootloader_id,
                                                           efi_grub_file)])
+        if ret.returncode != 0:
+            libcalamares.utils.warning(ret.stdout)
     else:
-        check_target_env_call([libcalamares.job.configuration["grubInstall"],
-                               "--target=" + efi_target,
-                               "--efi-directory=" + efi_directory,
-                               "--bootloader-id=" + efi_bootloader_id,
-                               "--force"])
+        ret = subprocess.run(["arch-chroot",
+                              install_path,
+                              libcalamares.job.configuration["grubInstall"],
+                              "--target=" + efi_target,
+                              "--efi-directory=" + efi_directory,
+                              "--bootloader-id=" + efi_bootloader_id,
+                              "--force"])
+        if ret.returncode != 0:
+            libcalamares.utils.warning(ret.stdout)
 
     # VFAT is weird, see issue CAL-385
     install_efi_directory_firmware = (vfat_correct_case(
@@ -151,10 +159,18 @@ def install_grub(efi_directory):
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
     if libcalamares.job.configuration["grubUpdate"]:
-        check_target_env_call([libcalamares.job.configuration["grubUpdate"]])
+        ret = subprocess.run(["arch-chroot",
+                              install_path,
+                              libcalamares.job.configuration["grubUpdate"]])
+        if ret.returncode != 0:
+            libcalamares.utils.warning(ret.stdout)
     else:
-        check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
-                               "-o", libcalamares.job.configuration["grubCfg"]])
+        ret = subprocess.run(["arch-chroot",
+                              install_path,
+                              libcalamares.job.configuration["grubMkconfig"],
+                              "-o", libcalamares.job.configuration["grubCfg"]])
+        if ret.returncode != 0:
+            libcalamares.utils.warning(ret.stdout)
 
 
 def install_steamcl(esp_directory, efi_directory):
@@ -210,9 +226,13 @@ def install_steamcl(esp_directory, efi_directory):
         if not part["mountPoint"]:
             continue
         devices.append(os.path.realpath(part["device"]))
-    check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
+    ret = subprocess.run(["arch-chroot",
+                          rootpath,
+                          libcalamares.job.configuration["steamosPartsets"],
                           "--devices", " ".join(devices),
                           os.path.join(efi_directory, bootloader_name, "partsets")])
+    if ret.returncode != 0:
+        libcalamares.utils.warning(ret.stdout)
 
     # Generate a default SteamOS bootconf file
     ret = subprocess.run([libcalamares.job.configuration["steamosBootconf"]],
@@ -263,8 +283,6 @@ def run():
     root_mount_point = libcalamares.globalstorage.value("rootMountPoint")
     libcalamares.globalstorage.remove("rootMountPoint")
     libcalamares.globalstorage.insert("rootMountPoint", root_mount_point + libcalamares.job.configuration["rootDevMountPoint"])
-
-    os.symlink(steamos-bootloader-dev + libcalamares.globalstorage.value("efiSystemPartition"), root_mount_point + libcalamares.job.configuration["rootDevMountPoint"] + libcalamares.globalstorage.value("efiSystemPartition"))
 
     fw_type = libcalamares.globalstorage.value("firmwareType")
 
