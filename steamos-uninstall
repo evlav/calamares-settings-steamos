@@ -52,7 +52,7 @@ sfdisk --backup "$1" --backup-file "${0##*/}" </dev/null >/dev/null
 trap 'cleanup $1' 0
 
 # Get the devices
-declare -ra PARTITIONS=(efi-{A,B} verity-{A,B} rootfs-{A,B} var-{A,B} home)
+declare -ra PARTITIONS=(efi-{A,B,dev} verity-{A,B} rootfs-{A,B,dev} var-{A,B,dev} home)
 mapfile -t devs < <(sfdisk -o "device,name" -l "$1" | sed -n '/Device/,/^$/{//d;p}')
 declare -A devices
 for dev in "${devs[@]}"
