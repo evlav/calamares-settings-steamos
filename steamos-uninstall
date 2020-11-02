@@ -80,13 +80,11 @@ for dev in "${!devices[@]}"
 do
     echo "Deleting partition '$dev' on device '${devices[$dev]}'..."
     sfdisk --delete "$1" "${devices[$dev]/$1/}"
+    udevadm trigger --settle
 done
 
 if [[ "${devices:-}" ]]
 then
-    # Re-read the partition table
-    partprobe "$1"
-
     # Dump the GPT partition table
     sfdisk --dump "$1"
 
@@ -167,9 +165,7 @@ do
     then
         echo "Deleting EFI System Partition on device '${device[0]}'..."
         sfdisk --delete "$1" "${device[0]/$1/}"
-
-        # Re-read the partition table
-        partprobe "$1"
+        udevadm trigger --settle
 
         # Dump the GPT partition table
         sfdisk --dump "$1"
