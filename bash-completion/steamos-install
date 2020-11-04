@@ -15,9 +15,22 @@
 
 _steamos-install()
 {
+    local cur prev words cword
+    _init_completion || return
+
+    case $prev in
+    --settings)
+        local settings
+        settings=( $( compgen -G "/usr/share/calamares-steamos/steamos-install/settings-*" ) )
+        COMPREPLY=( $( compgen -W "${settings[*]##*/}" -- "$cur" ) )
+        return
+        ;;
+    esac
+
     COMP_WORDS[0]=calamares
     COMP_LINE=${COMP_WORDS[*]}
     COMP_POINT=${#COMP_LINE}
     _command_offset 0
+    COMPREPLY+=( --settings )
 } &&
 complete -F _steamos-install steamos-install
