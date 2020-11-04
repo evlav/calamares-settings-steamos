@@ -144,10 +144,6 @@ def install_grub(efi_directory):
     if not os.path.exists(install_efi_boot_directory):
         os.makedirs(install_efi_boot_directory)
 
-    if libcalamares.job.configuration["noVerity"]:
-        os.environ['GRUB_DISABLE_STEAMOS_VERITY'] = 'true'
-        os.remove(os.path.join(install_efi_directory, efi_bootloader_id, "roothash"))
-
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
     if libcalamares.job.configuration["grubUpdate"]:
@@ -228,18 +224,23 @@ def install_steamcl(esp_directory, efi_directory):
         bootconf.write(ret.stdout)
         bootconf.close()
 
-    # Check whether we are using an atomic and retrieve the value of 'roothash' if present
-    cmdline = open("/proc/cmdline", "r")
-    cmdargs = cmdline.read().split(" ")
-    for line in cmdargs:
-        if "roothash" in line:
-            roothash_file = open(vfat_correct_case(target_steamos_dir, "roothash"), "w")
-            roothash_file.write(line.split("=")[1])
-            roothash_file.close()
-            break
-
     # Set the next boot entry
     efi_boot_next(get_partuuid(esp_directory), efi_label())
+
+    # Do not write roothash if verity is disabled
+    if libcalamares.job.configuration["noVerity"]:
+        return
+
+    # Write roothash if any from globalstorage or from cmdline
+    roothash = libcalamares.globalstorage.value("roothash")
+    if roothash == None:
+        with open("/proc/cmdline", "r") as f:
+            for arg in f.read().split():
+                if "roothash=" in arg:
+                    roothash = arg[9:]
+    if roothash:
+        with open(vfat_correct_case(target_steamos_dir, "roothash"), "w") as f:
+            f.write(roothash)
 
 
 def vfat_correct_case(parent, name):
