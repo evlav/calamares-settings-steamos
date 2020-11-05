@@ -36,6 +36,16 @@ Options:
 EOF
 }
 
+read -a args </proc/cmdline
+for arg in "${args[@]}"
+do
+    case "$arg" in
+    roothash=*)
+        eval "$(echo "$arg")"
+        ;;
+    esac
+done
+
 args=()
 while [[ "$#" -ne 0 ]]
 do
@@ -65,6 +75,10 @@ done
 if [[ ! "${config:-}" ]]
 then
     config="/usr/share/calamares-steamos/steamos-install/settings-${settings:-atomic}"
+    if [[ ! "${roothash:-}" ]]
+    then
+        config+="+"
+    fi
     args+=(--config "$config")
 fi
 
