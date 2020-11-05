@@ -21,7 +21,7 @@ _steamos-install()
     case $prev in
     --settings)
         local settings
-        settings=( $( compgen -G "/usr/share/calamares-steamos/steamos-install/settings-*" ) )
+        settings=( $( compgen -G "/usr/share/calamares-steamos/steamos-install/*" ) )
         COMPREPLY=( $( compgen -W "${settings[*]##*/}" -- "$cur" ) )
         return
         ;;
