@@ -115,7 +115,7 @@ def install_grub(efi_directory):
     efi_grub_file = "grubx64.efi"
     efi_boot_file = "bootx64.efi"
 
-    if libcalamares.job.configuration["grubMkimage"]:
+    if "grubMkimage" in libcalamares.job.configuration:
         check_target_env_call([libcalamares.job.configuration["grubMkimage"],
                                "--format=" + efi_target,
                                "--output=" + os.path.join(efi_directory, "EFI",
@@ -146,7 +146,7 @@ def install_grub(efi_directory):
 
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
-    if libcalamares.job.configuration["grubUpdate"]:
+    if "grubUpdate" in libcalamares.job.configuration:
         check_target_env_call([libcalamares.job.configuration["grubUpdate"]])
     else:
         check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
@@ -228,7 +228,7 @@ def install_steamcl(esp_directory, efi_directory):
     efi_boot_next(get_partuuid(esp_directory), efi_label())
 
     # Do not write roothash if verity is disabled
-    if libcalamares.job.configuration["noVerity"]:
+    if "noVerity" in libcalamares.job.configuration and libcalamares.job.configuration["noVerity"]:
         return
 
     # Write roothash if any from globalstorage or from cmdline
