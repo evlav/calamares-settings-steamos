@@ -25,12 +25,16 @@ _steamos-install()
         COMPREPLY=( $( compgen -W "${settings[*]##*/}" -- "$cur" ) )
         return
         ;;
+    --uninstall)
+        COMPREPLY=( $(compgen -W "$(lsblk -pnro name)" -- "$cur" ) )
+        return
+        ;;
     esac
 
     COMP_WORDS[0]=calamares
     COMP_LINE=${COMP_WORDS[*]}
     COMP_POINT=${#COMP_LINE}
     _command_offset 0
-    COMPREPLY+=( --settings )
+    COMPREPLY+=( --settings --uninstall )
 } &&
 complete -F _steamos-install steamos-install

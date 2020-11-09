@@ -33,6 +33,7 @@ SteamOS installer.
 Options:
     --settings DIR  Configuration directory to use; under the directory
                     /usr/share/calamares-steamos/steamos-install
+    --uninstall DEV Uninstall SteamOS from the given device.
 EOF
 }
 
@@ -61,6 +62,10 @@ do
     then
         shift
         settings="$1"
+    elif [[ "$1" =~ ^(--uninstall)$ ]]
+    then
+        shift
+        uninstall="$1"
     elif [[ "$1" = "--" ]]
     then
         shift
@@ -71,6 +76,11 @@ do
     fi
     shift
 done
+
+if [[ "${uninstall:-}" ]]
+then
+    exec steamos-uninstall "$uninstall" "$@"
+fi
 
 if [[ ! "${config:-}" ]]
 then
