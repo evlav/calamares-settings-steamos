@@ -11,8 +11,8 @@
 
 import subprocess
 
-
 import libcalamares
+
 from libcalamares.utils import check_target_env_call
 
 

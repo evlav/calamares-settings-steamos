@@ -50,7 +50,6 @@ def get_partuuid(mountpoint):
     :return:
     """
     partitions = libcalamares.globalstorage.value("partitions")
-    
 
     for partition in partitions:
         if partition["mountPoint"] == mountpoint:

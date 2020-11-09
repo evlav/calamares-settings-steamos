@@ -9,15 +9,18 @@
 #   calamares-settings steamos is Free Software: see the License-Identifier above.
 #
 
-import libcalamares
 import os
 import shutil
+
+import libcalamares
+
 
 import gettext
 _ = gettext.translation("calamares-python",
                         localedir=libcalamares.utils.gettext_path(),
                         languages=libcalamares.utils.gettext_languages(),
                         fallback=True).gettext
+
 
 def pretty_name():
     return _("Cleaning up.")
