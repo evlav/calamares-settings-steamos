@@ -19,20 +19,68 @@
 ###
 
 set -e
+set -u
 
 xhost +local:
 trap 'xhost -local:' 0
 
-# Check if the config is set through the command-line
-for arg in "$@"; do
-    if [ "$arg" = "-c" ] || [ "$arg" = "--config" ]; then
-        config=set
-    fi
+usage() {
+    cat <<EOF
+Usage: ${0##*/} [--settings DIR] [--] [CALAMARES_OPTIONS]
+
+SteamOS installer.
+
+Options:
+    --settings DIR  Configuration directory to use; under the directory
+                    /usr/share/calamares-steamos/steamos-install
+EOF
+}
+
+read -a args </proc/cmdline
+for arg in "${args[@]}"
+do
+    case "$arg" in
+    roothash=*)
+        eval "$(echo "$arg")"
+        ;;
+    esac
 done
 
-if [[ ! "$config" ]]; then
-    set -- -c "/usr/share/calamares-steamos/steamos-install/settings-atomic" "$@"
-fi
-unset config
+args=()
+while [[ "$#" -ne 0 ]]
+do
+    if [[ "$1" =~ ^(-h|--help)$ ]]
+    then
+        usage
+        exit
+    elif [[ "$1" =~ ^(-c|--config)$ ]]
+    then
+        shift
+        config="$1"
+    elif [[ "$1" =~ ^(--settings)$ ]]
+    then
+        shift
+        settings="$1"
+    elif [[ "$1" = "--" ]]
+    then
+        shift
+        args+=("$@")
+        break
+    else
+        args+=("$1")
+    fi
+    shift
+done
 
+if [[ ! "${config:-}" ]]
+then
+    config="/usr/share/calamares-steamos/steamos-install/settings-${settings:-atomic}"
+    if [[ ! "${roothash:-}" ]]
+    then
+        config+="+"
+    fi
+    args+=(--config "$config")
+fi
+
+set -- "${args[@]}"
 pkexec calamares "$@"
