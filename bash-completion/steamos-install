@@ -35,6 +35,6 @@ _steamos-install()
     COMP_LINE=${COMP_WORDS[*]}
     COMP_POINT=${#COMP_LINE}
     _command_offset 0
-    COMPREPLY+=( --settings --uninstall )
+    COMPREPLY+=( $(compgen -W "--settings --uninstall" -- "$cur" ) )
 } &&
 complete -F _steamos-install steamos-install
