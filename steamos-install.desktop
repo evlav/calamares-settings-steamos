@@ -2,7 +2,7 @@
 Type=Application
 Version=1.0
 Name=Install SteamOS
-GenericName=SteamOS Installer
+GenericName=System Installer
 Exec=/usr/bin/steamos-install
 TryExec=/usr/bin/steamos-install
 Comment=Calamares — Installer for SteamOS Holo
