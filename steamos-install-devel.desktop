@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Install SteamOS (Developer Edition)
+Name=Install SteamOS for Developers
 GenericName=System Installer
 Exec=/usr/bin/steamos-install --settings devel
 TryExec=/usr/bin/steamos-install
