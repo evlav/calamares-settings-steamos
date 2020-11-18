@@ -85,7 +85,7 @@ fi
 if [[ ! "${config:-}" ]]
 then
     config="/usr/share/calamares-steamos/steamos-install/${settings:-atomic}"
-    if [[ ! "${roothash:-}" ]]
+    if [[ ! "${roothash:-}" ]] && [[ "${config: -1}" != + ]]
     then
         config+="+"
     fi
