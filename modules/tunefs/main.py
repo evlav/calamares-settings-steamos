@@ -97,15 +97,21 @@ def run():
         return (_("Configuration Error"),
                 _("No <pre>={}</pre> device not found.").format(device))
 
-    if not "features" in libcalamares.job.configuration:
-        return (_("Configuration Error"),
-                _("No <pre>features</pre> defined."))
+    cmd = ["tune2fs"]
+    if "features" in libcalamares.job.configuration:
+        features = libcalamares.job.configuration["features"].split()
+        if features == "":
+            return (_("Configuration Error"),
+                    _("<pre>features</pre> is empty."))
+        cmd += ["-O", ",".join(features)]
 
-    features = libcalamares.job.configuration["features"]
-    if features == "":
-        return (_("Configuration Error"),
-                _("<pre>features</pre> is empty."))
+    if "uuid" in libcalamares.job.configuration:
+        uuid = libcalamares.job.configuration["uuid"]
+        if uuid == "":
+            uuid = "clear"
+        cmd += ["-U", uuid]
 
-    subprocess.check_output(["tune2fs", "-O", ",".join(features.split()), device], text=True)
+    cmd += [device]
+    subprocess.check_output(cmd, text=True)
 
     return None
