@@ -110,6 +110,7 @@ def run():
         if uuid == "":
             uuid = "clear"
         cmd += ["-U", uuid]
+        subprocess.check_output(["e2fsck", "-y", "-f", device], text=True)
 
     cmd += [device]
     subprocess.check_output(cmd, text=True)
