@@ -147,6 +147,7 @@ def install_grub(efi_directory):
     # The input file /etc/default/grub should already be filled out by the
     # grubcfg job module.
     if "grubUpdate" in libcalamares.job.configuration:
+        os.environ['GRUB_DISABLE_STEAMOS_OTHER_PARTSET_PROBER'] = "true"
         check_target_env_call([libcalamares.job.configuration["grubUpdate"]])
     else:
         check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
