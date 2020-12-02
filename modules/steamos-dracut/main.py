@@ -28,6 +28,14 @@ def pretty_name():
     return _("Creating initramfs with dracut.")
 
 
+def chroot_target_env_call(command):
+    chroot = []
+    if "chrootDirectory" in libcalamares.job.configuration:
+        chroot = [ "arch-chroot", libcalamares.job.configuration["chrootDirectory"] ]
+
+    return target_env_call(chroot + command)
+
+
 def run_dracut():
     """
     Creates initramfs, even when initramfs already exists.
@@ -35,8 +43,8 @@ def run_dracut():
     :return:
     """
     if "dracutUpdate" in libcalamares.job.configuration:
-        return target_env_call([libcalamares.job.configuration["dracutUpdate"]])
-    return target_env_call(['dracut', '-f'])
+        return chroot_target_env_call([libcalamares.job.configuration["dracutUpdate"]])
+    return chroot_target_env_call(['dracut', '-f'])
 
 
 def run():
