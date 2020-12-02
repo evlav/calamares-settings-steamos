@@ -42,6 +42,14 @@ def pretty_name():
     return _("Install SteamOS bootloader.")
 
 
+def chroot_check_target_env_call(command):
+    chroot = []
+    if "chrootDirectory" in libcalamares.job.configuration:
+        chroot = [ "arch-chroot", libcalamares.job.configuration["chrootDirectory"]]
+
+    return check_target_env_call(chroot + command)
+
+
 def get_partuuid(mountpoint):
     """
     Checks and passes 'partuuid' to other routine.
@@ -116,17 +124,17 @@ def install_grub(efi_directory):
     efi_boot_file = "bootx64.efi"
 
     if "grubMkimage" in libcalamares.job.configuration:
-        check_target_env_call([libcalamares.job.configuration["grubMkimage"],
-                               "--format=" + efi_target,
-                               "--output=" + os.path.join(efi_directory, "EFI",
-                                                          efi_bootloader_id,
-                                                          efi_grub_file)])
+        chroot_check_target_env_call([libcalamares.job.configuration["grubMkimage"],
+                                      "--format=" + efi_target,
+                                      "--output=" + os.path.join(efi_directory, "EFI",
+                                                                 efi_bootloader_id,
+                                                                 efi_grub_file)])
     else:
-        check_target_env_call([libcalamares.job.configuration["grubInstall"],
-                               "--target=" + efi_target,
-                               "--efi-directory=" + efi_directory,
-                               "--bootloader-id=" + efi_bootloader_id,
-                               "--force"])
+        chroot_check_target_env_call([libcalamares.job.configuration["grubInstall"],
+                                      "--target=" + efi_target,
+                                      "--efi-directory=" + efi_directory,
+                                      "--bootloader-id=" + efi_bootloader_id,
+                                      "--force"])
 
     # VFAT is weird, see issue CAL-385
     install_efi_directory_firmware = (vfat_correct_case(
@@ -148,10 +156,10 @@ def install_grub(efi_directory):
     # grubcfg job module.
     if "grubUpdate" in libcalamares.job.configuration:
         os.environ['GRUB_DISABLE_STEAMOS_OTHER_PARTSET_PROBER'] = "true"
-        check_target_env_call([libcalamares.job.configuration["grubUpdate"]])
+        chroot_check_target_env_call([libcalamares.job.configuration["grubUpdate"]])
     else:
-        check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
-                               "-o", libcalamares.job.configuration["grubCfg"]])
+        chroot_check_target_env_call([libcalamares.job.configuration["grubMkconfig"],
+                                      "-o", libcalamares.job.configuration["grubCfg"]])
 
 
 def install_steamcl(esp_directory, efi_directory):
@@ -182,10 +190,9 @@ def install_steamcl(esp_directory, efi_directory):
     target_grub_dir = vfat_correct_case(target_efi_dir, bootloader_name.lower())
     if not os.path.exists(target_grub_dir):
         os.makedirs(target_grub_dir)
-
-    # Create the /efi/SteamOS directory
-    target_steamos_dir = os.path.join(target_efi, bootloader_name)
-    os.makedirs(target_steamos_dir)
+    target_steamos_dir = vfat_correct_case(efi_directory, bootloader_name)
+    if not os.path.exists(target_steamos_dir):
+        os.makedirs(target_steamos_dir)
 
     # Workaround for some UEFI firmwares
     FALLBACK = "installEFIFallback"
@@ -202,9 +209,9 @@ def install_steamcl(esp_directory, efi_directory):
 
     # Install chainloader
     libcalamares.utils.debug("Chainloader: steamcl")
-    check_target_env_call([libcalamares.job.configuration["steamclInstall"]]
-                          + ([ "--force-extra-removable" ] if extra_removable else [])
-                          + ([ "--flags", "restricted" ] if restricted else []))
+    chroot_check_target_env_call([libcalamares.job.configuration["steamclInstall"]]
+                                 + ([ "--force-extra-removable" ] if extra_removable else [])
+                                 + ([ "--flags", "restricted" ] if restricted else []))
 
     # Create partition definitions
     devices = []
@@ -213,17 +220,13 @@ def install_steamcl(esp_directory, efi_directory):
         if not part["mountPoint"]:
             continue
         devices.append(os.path.realpath(part["device"]))
-    check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
-                          "--devices", " ".join(devices),
-                          os.path.join(efi_directory, bootloader_name, "partsets")])
+    chroot_check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
+                                  "--devices", " ".join(devices),
+                                  os.path.join(efi_directory, bootloader_name, "partsets")])
 
     # Generate a default SteamOS bootconf file
-    ret = subprocess.run([libcalamares.job.configuration["steamosBootconf"]],
-                         capture_output=True, text=True)
-    if ret.returncode == 0:
-        bootconf = open(vfat_correct_case(target_steamos_dir, "bootconf"), "w")
-        bootconf.write(ret.stdout)
-        bootconf.close()
+    chroot_check_target_env_call([libcalamares.job.configuration["steamosBootconf"],
+                                  "--output-to", "input", vfat_correct_case(target_steamos_dir, "bootconf")])
 
     # Set the next boot entry
     efi_boot_next(get_partuuid(esp_directory), efi_label())
@@ -240,8 +243,7 @@ def install_steamcl(esp_directory, efi_directory):
                 if "roothash=" in arg:
                     roothash = arg[9:]
     if roothash:
-        with open(vfat_correct_case(target_steamos_dir, "roothash"), "w") as f:
-            f.write(roothash)
+        chroot_check_target_env_call(["sh", "-c", "echo " + roothash + " >" + vfat_correct_case(target_steamos_dir, "roothash")])
 
 
 def vfat_correct_case(parent, name):
