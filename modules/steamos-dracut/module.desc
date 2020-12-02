@@ -2,6 +2,6 @@
 # SPDX-License-Identifier: CC0-1.0
 ---
 type:       "job"
-name:       "dracut"
+name:       "steamos-dracut"
 interface:  "python"
 script:     "main.py"

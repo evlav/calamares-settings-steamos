@@ -7,6 +7,7 @@
 #   SPDX-FileCopyrightText: 2014 Teo Mrnjavac <teo@kde.org>
 #   SPDX-FileCopyrightText: 2017 Alf Gaida <agaid@siduction.org>
 #   SPDX-FileCopyrightText: 2019 Adriaan de Groot <groot@kde.org>
+#   SPDX-FileCopyrightText: 2020 Collabora Ltd
 #   SPDX-License-Identifier: GPL-3.0-or-later
 #
 #   Calamares is Free Software: see the License-Identifier above.
@@ -33,6 +34,8 @@ def run_dracut():
 
     :return:
     """
+    if "dracutUpdate" in libcalamares.job.configuration:
+        return target_env_call([libcalamares.job.configuration["dracutUpdate"]])
     return target_env_call(['dracut', '-f'])
 
 
