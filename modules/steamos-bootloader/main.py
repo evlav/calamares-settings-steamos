@@ -208,28 +208,32 @@ def install_steamcl(esp_directory, efi_directory):
     restricted = os.path.samefile(esp_parent_device, efi_parent_device)
 
     # Install chainloader
-    libcalamares.utils.debug("Chainloader: steamcl")
-    chroot_check_target_env_call([libcalamares.job.configuration["steamclInstall"]]
-                                 + ([ "--force-extra-removable" ] if extra_removable else [])
-                                 + ([ "--flags", "restricted" ] if restricted else []))
+    if "steamclInstall" in libcalamares.job.configuration:
+        libcalamares.utils.debug("Chainloader: steamcl")
+        chroot_check_target_env_call([libcalamares.job.configuration["steamclInstall"]]
+                                     + ([ "--force-extra-removable" ] if extra_removable else [])
+                                     + ([ "--flags", "restricted" ] if restricted else []))
 
     # Create partition definitions
-    devices = []
-    for part in partitions:
-        # steamos partitions are the ones with a mountpoint
-        if not part["mountPoint"]:
-            continue
-        devices.append(os.path.realpath(part["device"]))
-    chroot_check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
-                                  "--devices", " ".join(devices),
-                                  os.path.join(efi_directory, bootloader_name, "partsets")])
+    if "steamosPartsets" in libcalamares.job.configuration:
+        devices = []
+        for part in partitions:
+            # steamos partitions are the ones with a mountpoint
+            if not part["mountPoint"]:
+                continue
+            devices.append(os.path.realpath(part["device"]))
+        chroot_check_target_env_call([libcalamares.job.configuration["steamosPartsets"],
+                                      "--devices", " ".join(devices),
+                                      os.path.join(efi_directory, bootloader_name, "partsets")])
 
     # Generate a default SteamOS bootconf file
-    chroot_check_target_env_call([libcalamares.job.configuration["steamosBootconf"],
-                                  "--output-to", "input", vfat_correct_case(target_steamos_dir, "bootconf")])
+    if "steamosBootconf" in libcalamares.job.configuration:
+        chroot_check_target_env_call([libcalamares.job.configuration["steamosBootconf"],
+                                      "--output-to", "input", vfat_correct_case(target_steamos_dir, "bootconf")])
 
     # Set the next boot entry
-    efi_boot_next(get_partuuid(esp_directory), efi_label())
+    if "efiBootMgr" in libcalamares.job.configuration:
+        efi_boot_next(get_partuuid(esp_directory), efi_label())
 
     # Do not write roothash if verity is disabled
     if "noVerity" in libcalamares.job.configuration and libcalamares.job.configuration["noVerity"]:
