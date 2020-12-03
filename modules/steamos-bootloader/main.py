@@ -170,7 +170,6 @@ def install_steamcl(esp_directory, efi_directory):
     """
 
     partitions = libcalamares.globalstorage.value("partitions")
-    rootpath = libcalamares.globalstorage.value("rootMountPoint")
     bootloader_name = efi_label()
 
     # Identify important devices
@@ -182,14 +181,6 @@ def install_steamcl(esp_directory, efi_directory):
         if part["mountPoint"] == esp_directory:
             esp_device = os.path.realpath(part["device"])
 
-    # Find out GRUB directory path relative to the host system
-    target_efi = rootpath + efi_directory
-    target_efi_dir = vfat_correct_case(target_efi, "EFI")
-    if not os.path.exists(target_efi_dir):
-        os.makedirs(target_efi_dir)
-    target_grub_dir = vfat_correct_case(target_efi_dir, bootloader_name.lower())
-    if not os.path.exists(target_grub_dir):
-        os.makedirs(target_grub_dir)
     target_steamos_dir = vfat_correct_case(efi_directory, bootloader_name)
     if not os.path.exists(target_steamos_dir):
         os.makedirs(target_steamos_dir)
