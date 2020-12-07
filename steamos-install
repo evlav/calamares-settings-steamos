@@ -58,6 +58,10 @@ do
     then
         shift
         config="$1"
+    elif [[ "$1" =~ ^(--verity)$ ]]
+    then
+        shift
+        verity="$1"
     elif [[ "$1" =~ ^(--settings)$ ]]
     then
         shift
@@ -84,8 +88,8 @@ fi
 
 if [[ ! "${config:-}" ]]
 then
-    config="/usr/share/calamares-steamos/steamos-install/${settings:-atomic}"
-    if [[ ! "${roothash:-}" ]] && [[ "${config: -1}" != + ]]
+    config="/usr/share/calamares-steamos/steamos-install${verity:+-verity}/${settings:-atomic}"
+    if [[ "${verity:-}" ]] && [[ ! "${roothash:-}" ]] && [[ "${config: -1}" != + ]]
     then
         config+="+"
     fi
