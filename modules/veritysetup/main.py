@@ -25,7 +25,6 @@ _ = gettext.translation("calamares-python",
 
 def get_device_by_label(label):
     for entry in libcalamares.globalstorage.value("partitions"):
-        print(entry)
         if entry["name"] == label:
             return entry["device"]
 
@@ -34,7 +33,6 @@ def get_device_by_label(label):
 
 def get_device_by_uuid(uuid):
     for entry in libcalamares.globalstorage.value("partitions"):
-        print(entry)
         if entry["uuid"] == uuid:
             return entry["device"]
 
@@ -43,7 +41,6 @@ def get_device_by_uuid(uuid):
 
 def get_device_by_partlabel(partlabel):
     for entry in libcalamares.globalstorage.value("partitions"):
-        print(entry)
         if entry["partlabel"] == partlabel:
             return entry["device"]
 
@@ -52,7 +49,6 @@ def get_device_by_partlabel(partlabel):
 
 def get_device_by_partuuid(partuuid):
     for entry in libcalamares.globalstorage.value("partitions"):
-        print(entry)
         if entry["partuuid"] == partuuid:
             return entry["device"]
 
