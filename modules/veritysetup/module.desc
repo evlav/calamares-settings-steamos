@@ -1,7 +1,0 @@
-# Module metadata file for SteamOS bootloader installation
-# Syntax is YAML 1.2
----
-type:       "job"
-name:       "veritysetup"
-interface:  "python"
-script:     "main.py"

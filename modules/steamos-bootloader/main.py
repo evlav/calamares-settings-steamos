@@ -225,20 +225,6 @@ def install_steamcl(esp_directory, efi_directory):
     if "efiBootMgr" in libcalamares.job.configuration:
         efi_boot_next(get_partuuid(esp_directory), efi_label())
 
-    # Do not write roothash if verity is disabled
-    if "noVerity" in libcalamares.job.configuration and libcalamares.job.configuration["noVerity"]:
-        return
-
-    # Write roothash if any from globalstorage or from cmdline
-    roothash = libcalamares.globalstorage.value("roothash")
-    if roothash == None:
-        with open("/proc/cmdline", "r") as f:
-            for arg in f.read().split():
-                if "roothash=" in arg:
-                    roothash = arg[9:]
-    if roothash:
-        chroot_check_target_env_call(["sh", "-c", "echo " + roothash + " >" + vfat_correct_case(target_steamos_dir, "roothash")])
-
 
 def vfat_correct_case(parent, name):
     for candidate in os.listdir(parent):
