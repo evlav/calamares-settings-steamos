@@ -31,7 +31,7 @@ def pretty_name():
 def chroot_target_env_call(command):
     chroot = []
     if "chrootDirectory" in libcalamares.job.configuration:
-        chroot = [ "arch-chroot", libcalamares.job.configuration["chrootDirectory"] ]
+        chroot = [ "chroot", libcalamares.job.configuration["chrootDirectory"] ]
 
     return target_env_call(chroot + command)
 
