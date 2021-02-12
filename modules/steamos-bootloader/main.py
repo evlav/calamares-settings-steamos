@@ -219,7 +219,8 @@ def install_steamcl(esp_directory, efi_directory):
     # Generate a default SteamOS bootconf file
     if "steamosBootconf" in libcalamares.job.configuration:
         chroot_check_target_env_call([libcalamares.job.configuration["steamosBootconf"],
-                                      "--output-to", "input", vfat_correct_case(target_steamos_dir, "bootconf")])
+                                      "--output-to", "input", vfat_correct_case(target_steamos_dir, "bootconf"),
+                                      "--set", "label", "A"])
 
     # Set the next boot entry
     if "efiBootMgr" in libcalamares.job.configuration:
