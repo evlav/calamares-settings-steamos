@@ -4,8 +4,8 @@
 
 #  SPDX-License-Identifier: LGPL-2.1+
 #
-#  Copyright © 2019-2020 Collabora Ltd.
-#  Copyright © 2019-2020 Valve Corporation.
+#  Copyright © 2019-2021 Collabora Ltd.
+#  Copyright © 2019-2021 Valve Corporation.
 #
 #  This file is part of calamares-settings-steamos.
 #
@@ -26,7 +26,8 @@ trap 'xhost -local:' 0
 
 usage() {
     cat <<EOF
-Usage: ${0##*/} [--settings DIR] [--] [CALAMARES_OPTIONS]
+Usage: ${0##*/} [--settings DIR] [--help] [--] [CALAMARES_OPTIONS]
+		--uninstall DEV
 
 SteamOS installer.
 
@@ -34,6 +35,7 @@ Options:
     --settings DIR  Configuration directory to use; under the directory
                     /usr/share/calamares-steamos/steamos-install
     --uninstall DEV Uninstall SteamOS from the given device.
+    -h, --help      Display this help.
 EOF
 }
 
