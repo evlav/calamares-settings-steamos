@@ -4,8 +4,8 @@
 
 #  SPDX-License-Identifier: LGPL-2.1+
 #
-#  Copyright © 2019-2020 Collabora Ltd.
-#  Copyright © 2019-2020 Valve Corporation.
+#  Copyright © 2019-2021 Collabora Ltd.
+#  Copyright © 2019-2021 Valve Corporation.
 #
 #  This file is part of calamares-settings-steamos.
 #
@@ -20,20 +20,6 @@
 
 set -e
 
-# Fix GPT in case it's broken (ie. image was not installed to
-# the USB medium by a well-behaved installer).
-HOME_DEV=$(cat /proc/mounts | grep "/home" | awk '{ print $1; }')
-HOME_PART=$(basename $HOME_DEV)
-for file in /sys/block/*; do
-    if [ -d "$file/$HOME_PART" ]; then
-        DISK_DEV=$(basename $file)
-        # Reply 'Fix' when parted expects "Fix/Ignore" for repairing the GPT table
-        echo "Fix" | parted ---pretend-input-tty "/dev/$DISK_DEV" print > /dev/null 2>&1
-        break
-    fi
-done
-
-# Start calamares
 kwin_x11 &
 trap 'kill "$!"' 0
 calamares -c /usr/share/calamares-steamos/steamos-initial-setup "$@"
