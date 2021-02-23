@@ -19,6 +19,50 @@
 ###
 
 set -e
+set -u
+
+usage() {
+    cat <<EOF
+Usage: ${0##*/} [--help] [--] [CALAMARES_OPTIONS]
+		--reset
+
+SteamOS initial setup.
+
+Options:
+    --reset         Reset initial setup for next login.
+    -h, --help      Display this help.
+
+EOF
+}
+
+while [[ "$#" -ne 0 ]]
+do
+    if [[ "$1" =~ ^(-h|--help)$ ]]
+    then
+        usage
+        exit
+    elif [[ "$1" =~ ^(--reset)$ ]]
+    then
+        shift
+        reset="$1"
+    elif [[ "$1" = "--" ]]
+    then
+        shift
+        break
+    else
+        break
+    fi
+    shift
+done
+
+if [[ "${reset:-}" ]]
+then
+    rm -Rf /var/lib/calamares-steamos
+    cp /usr/share/calamares-steamos/calamares-initial-setup.conf /etc/sddm.conf.d/calamares-initial-setup.conf
+    cp /usr/share/calamares-steamos/kwinrulesrc /root/.config/kwinrulesrc
+    cp /usr/share/calamares-steamos/steamos-initial-setup.desktop /root/.xsessions/steamos-initial-setup.desktop
+    exit 0
+fi
 
 kwin_x11 &
 trap 'kill "$!"' 0
