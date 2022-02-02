@@ -112,6 +112,6 @@ def run():
     subprocess.check_output(cmd, text=True)
 
     # Remove the 5% reserved blocks on /home, as requested by Valve.
-    subprocess.check_output(["tune2fs", "-m", "0", get_device("LABEL=home")], text=True)
+    subprocess.check_output(["tune2fs", "-m", "0", get_device("PARTLABEL=home")], text=True)
 
     return None
