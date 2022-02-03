@@ -222,12 +222,13 @@ def install_steamcl(esp_directory, efi_directory):
             root_path = libcalamares.globalstorage.value("rootMountPoint")
             # configs live on the ESP in SteamOS/conf
             esp_confdir = os.path.join(root_path + esp_directory, bootloader_name, "conf")
-            os.makedirs(esp_confdir)
+            if not os.path.isdir(esp_confdir):
+                os.makedirs(esp_confdir)
             # config is named for the image, eg: /esp/SteamOS/conf/A.conf
             image_id = libcalamares.job.configuration["steamclTitle"];
             conf_path = os.path.join(esp_confdir, image_id + ".conf")
             os.mknod(conf_path)
-            chroot_check_target_env_call([libcalamares.job.configuration["steamosBootconf"],
+            check_target_env_call([libcalamares.job.configuration["steamosBootconf"],
                                           "--image", image_id,
                                           "config", "--set", "title", image_id])
     # Set the next boot entry
