@@ -56,4 +56,11 @@ def run():
     if os.path.exists(steamos_install_desktop):
         os.remove(steamos_install_desktop)
 
+
+    # Remove copied /home/swapfile since it can have holes and swapon fails:
+    # see https://man.archlinux.org/man/swapon.8#Files_with_holes
+    home_swapfile = os.path.join(root_mount_point, "home", "swapfile")
+    if os.path.exists(home_swapfile):
+        os.remove(home_swapfile)
+
     return None
