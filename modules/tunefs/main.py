@@ -93,6 +93,8 @@ def run():
         return (_("Configuration Error"),
                 _("No <pre>={}</pre> device not found.").format(device))
 
+    # This doesn't work for btrfs but need to enable if we use ext4 rootfs
+    '''
     cmd = ["tune2fs"]
     if "features" in libcalamares.job.configuration:
         features = libcalamares.job.configuration["features"].split()
@@ -110,6 +112,11 @@ def run():
 
     cmd += [device]
     subprocess.check_output(cmd, text=True)
+    '''
+    # Btrfs : manually set readonly mode
+    root_path = libcalamares.globalstorage.value("rootMountPoint");
+    subprocess.check_output(["btrfs", "property", "set",
+                             root_path, "ro", "true"], text=True)
 
     # Remove the 5% reserved blocks on /home, as requested by Valve.
     subprocess.check_output(["tune2fs", "-m", "0", get_device("PARTLABEL=home")], text=True)
